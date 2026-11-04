@@ -22,7 +22,7 @@ Alpha adaptation targets official `dsh-v0.2.2-alpha.3` on `develop/vscode-alpha`
 |---|---|---|
 | Integrate Cordis and Client changes | Resolve configuration and conversation-entry conflicts, retain the editor navigation service, and rebuild the production dependency closure. | In progress |
 | Verify shared runtime and permissions | Exercise independent startup, shared credentials/history/approvals, plugin changes, scheduled-task storage migration and Auto teardown against the new tagged runtime. Check the upstream file-observation defaults without changing sandbox or Review policy. | Pending |
-| Verify editor and history behavior | Check first configuration, immediate Enter submission, file navigation and attachments, historical Session restoration, and compacted-history updates. | Pending |
+| Verify editor and history behavior | Check first configuration, immediate Enter submission, file navigation and attachments, historical Session restoration, and compacted-history updates. Keep the shared root overlay when replacing `shell.content`; qualify context-menu dismissal and native attachment download through that menu. Verify that a Host release change retains composer focus and offers only the editor notice. | Pending |
 | Qualify Windows distribution | Run focused tests, artifact/compiler checks and documentation checks before packaging; then validate the exact VSIX in an isolated editor installation and audit source/history/archive for sensitive data. Record the final checksum and actual results. | Pending |
 
 ### Previous release adaptation — 2026-10-31

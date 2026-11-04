@@ -22,7 +22,7 @@ The root-scoped lists `sidebar.panellist.actions`, `conversation.session.header.
 
 Declaring a child has three effects: it makes the child key live, authorizes that parent entry's `renderSlot` or `renderSlotChain` call, and records the runtime dispatch specification. One live entry owns each declaration. Registering into an undeclared slot or declaring a child already owned elsewhere fails during plugin activation.
 
-`root` is the only built-in declaration and the only key rendered through the Cordis service itself. `ui-renderer` calls `ctx.slots.renderSlot('root', {})`; every descendant is rendered through the `renderSlot` or `renderSlotChain` prop of the entry that declared it.
+`root` is the only built-in declaration and the only key rendered through the Cordis service itself. `ui-renderer` calls `ctx.slots.renderSlot('root', {})`; every descendant is rendered through the `renderSlot` or `renderSlotChain` prop of the entry that declared it. [The layout shell](../../packages/client/ui-layout/README.md#use-this-package) owns `shell.content` and `shell.overlay`; carrier-specific layouts replace the content slot while preserving shared overlays.
 
 Registrations and declarations follow Cordis effect lifetimes. Disposing an entry removes its contribution and recursively collapses the child slots it declared. A feature that contributes into another package's slot therefore uses `ctx.slots.inject(key, callback)`: the callback runs for each declaration lifetime, its effects are removed when the owner collapses, and it runs again if the owner is mounted again.
 
@@ -124,18 +124,19 @@ Use owner props for values already known at one render occurrence, registration 
 The following Conversation paths distinguish declaration owners from reusable Factory roots; unrelated shell positions are omitted. An entry owns its declared children, while a Factory owns its child declarations for the lifetime of its registered definition. Bracketed names identify the default React components; a plain React descendant can render its owner's Slot. Factory calls are references to independent reusable definitions, not new Slot declarations.
 
 ```text
-root [AppFrame]
-└─ main[key=conversation] [ConversationPanel]
-   └─ main.conversation [ConversationRoot / ConversationMainPanel]
-      ├─ conversation.header [ConversationHeader]
-      │  ├─ conversation.header.leading
-      │  └─ conversation.session.header [ConversationSessionHeader]
-      │     ├─ conversation.session.header.lineage
-      │     ├─ conversation.session.header.actions
-      │     ├─ conversation.session.header.utilities
-      │     ├─ conversation.session.header.views.actions
-      │     └─ conversation.session.header.corner
-      └─ calls Factory: conversation.content
+root [Shell]
+└─ shell.content [AppFrame]
+   └─ main[key=conversation] [ConversationPanel]
+      └─ main.conversation [ConversationRoot / ConversationMainPanel]
+         ├─ conversation.header [ConversationHeader]
+         │  ├─ conversation.header.leading
+         │  └─ conversation.session.header [ConversationSessionHeader]
+         │     ├─ conversation.session.header.lineage
+         │     ├─ conversation.session.header.actions
+         │     ├─ conversation.session.header.utilities
+         │     ├─ conversation.session.header.views.actions
+         │     └─ conversation.session.header.corner
+         └─ calls Factory: conversation.content
 
 Factory: conversation.content [ConversationContent]
 ├─ conversation.session [ConversationSession / DefaultConversationViews]

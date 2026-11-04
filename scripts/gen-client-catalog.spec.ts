@@ -244,11 +244,14 @@ describe('the real workspace surface', () => {
       expect(['single', 'list', 'keyed', 'chain']).toContain(entry.kind)
       expect(['root', 'session', 'session-maybe']).toContain(entry.scope)
     }
-    // The frame root is the canonical trap: occupied by the shipped app frame,
-    // so a dynamic package registering there replaces the whole UI.
+    // Replacing the root removes shared overlays as well as application content.
     const root = entries.find(entry => entry.key === 'root')
     expect(root?.replaceRisk).toBe('shadows-shipped-ui')
-    expect(root?.occupants.join(' ')).toContain('AppFrame')
+    expect(root?.occupants.join(' ')).toContain('Shell')
+    const content = entries.find(entry => entry.key === 'shell.content')
+    expect(content?.kind).toBe('single')
+    expect(content?.scope).toBe('root')
+    expect(content?.occupants.join(' ')).toContain('AppFrame')
     expect(entries.find(entry => entry.key === 'conversation.session')?.declaredBy)
       .toContain("factory 'conversation.content' (client-ui-conversation)")
     const tool = entries.find(entry => entry.key === 'tool.call.toolview')!

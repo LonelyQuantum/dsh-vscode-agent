@@ -5,6 +5,7 @@ English | [中文](CHANGELOG.zh.md)
 ## Unreleased
 
 - Target DSH `0.2.2-alpha.3` as extension `0.0.2-alpha.3`; retain separate Alpha and RC runtime homes.
+- Keep shared context menus mounted in the editor layout so attachment and file actions can open; retain the nonmodal release notice without a second focus-taking dialog.
 
 - Adapt to DSH `0.2.2-alpha.2` as extension `0.0.2-alpha.2`, requiring external Node 24.9 or newer.
 - Resolve exported Client images through exact native resource permissions and stream raw attachments up to 50 MiB without enlarging ordinary RPC frames.

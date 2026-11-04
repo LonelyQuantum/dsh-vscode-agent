@@ -1,5 +1,8 @@
 // @vitest-environment jsdom
 
+import { createElement, Fragment } from 'react'
+import { act, cleanup, render } from '@testing-library/react'
+import { createSlotRenderer } from '../../ui-renderer/src/client/scoped-slots.tsx'
 import ShortcutsService from '../../shortcuts/src/client/index.ts'
 import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
 import { Context, type Fiber } from '@deepseek-ai/cordis'
@@ -32,6 +35,7 @@ beforeEach(() => {
 
 afterEach(async () => {
   try {
+    cleanup()
     for (const owner of owners) await owner.dispose()
   } finally {
     owners.clear()
@@ -49,7 +53,7 @@ function restoreAttribute(element: Element, name: string, value: string | null):
   else element.setAttribute(name, value)
 }
 
-async function bench() {
+async function bench(renderDom = false) {
   const root = new Context()
   let ctx: Context | undefined
   const owner = root.plugin((ownedContext: Context) => { ctx = ownedContext })
@@ -66,7 +70,8 @@ async function bench() {
   await slotsFiber.await()
   const slots = ctx.get('slots') as SlotRegistry
   let host: SlotRendererHost | undefined
-  slots.install({ renderRoot: (value) => { host = value; return null } })
+  slots.installLocale(ctx.locale)
+  slots.install(renderDom ? createSlotRenderer() : { renderRoot: (value) => { host = value; return null } })
   const rendererHost = (): SlotRendererHost => {
     slots.renderSlot('root', {})
     if (host === undefined) throw new Error('the root renderer did not receive its host')
@@ -86,12 +91,56 @@ describe('ui-layout client apply', () => {
     await fiber.await()
     expect(ctx.get('layout')).toBeInstanceOf(LayoutController)
     expect(slots.entries('root')).toHaveLength(1)
+    expect(slots.spec('shell.content')).toEqual({ kind: 'single', scope: 'root' })
     expect(slots.spec('sidebar')).toEqual({ kind: 'single', scope: 'root' })
     expect(slots.spec('main')).toEqual({ kind: 'keyed', scope: 'root' })
     expect(slots.spec('rightbar')).toEqual({ kind: 'single', scope: 'root' })
     expect(slots.spec('shell.bottom')).toEqual({ kind: 'single', scope: 'root' })
     expect(slots.spec('shell.overlay')).toEqual({ kind: 'list', scope: 'root' })
     expect(slots.spec('shell.leading')).toEqual({ kind: 'single', scope: 'root' })
+  })
+
+  it('retains shared overlays while replacing content and restoring the default frame', async () => {
+    vi.stubGlobal('ResizeObserver', class { observe() {} disconnect() {} })
+    const { ctx, slots } = await bench(true)
+    const absent = createSnapshotStore({ key: undefined, hooks: {}, keyedHooks: {}, props: {} })
+    slots.installScope('session', { current: absent, bindingSource: () => absent })
+    ctx.effect(() => slots.provideRoot({ hooks: { sessions: createSnapshotStore({ byId: {} }) } }))
+    const fiber = ctx.plugin({ inject: [...inject], apply })
+    await fiber.await()
+    const shell = slots.entries('root')[0]
+    const layout = ctx.get('layout')
+    ctx.effect(() => slots.register({ name: 'main', key: 'conversation' }, () =>
+      createElement('textarea', { 'aria-label': 'Web draft', defaultValue: 'web' })))
+    ctx.effect(() => slots.register({ name: 'shell.overlay', id: 'fixture' }, () =>
+      createElement('input', { 'aria-label': 'Overlay draft', defaultValue: 'overlay' })))
+    const view = render(createElement(Fragment, null, slots.renderSlot('root', {})))
+    const overlay = view.getByRole('textbox', { name: 'Overlay draft' })
+    expect(overlay.closest('[data-shell-overlay]')).not.toBeNull()
+    expect(view.getByRole('textbox', { name: 'Web draft' })).toBeDefined()
+    let removeEditor = () => {}
+    await act(async () => {
+      removeEditor = slots.register({ name: 'shell.content', priority: -100 }, () =>
+        createElement('textarea', { 'aria-label': 'Editor draft', defaultValue: 'unsent' }))
+    })
+    const draft = view.getByRole('textbox', { name: 'Editor draft' })
+    draft.focus()
+    expect(view.queryByRole('textbox', { name: 'Web draft' })).toBeNull()
+    expect(view.getByRole('textbox', { name: 'Overlay draft' })).toBe(overlay)
+    expect(slots.entries('root')[0]).toBe(shell)
+    expect(ctx.get('layout')).toBe(layout)
+    await act(async () => { (ctx.get('theme') as ThemeRuntime).setTheme('dark') })
+    expect(view.getByRole('textbox', { name: 'Editor draft' })).toBe(draft)
+    expect(document.activeElement).toBe(draft)
+    await act(async () => { removeEditor() })
+    expect(view.queryByRole('textbox', { name: 'Editor draft' })).toBeNull()
+    expect(view.getByRole('textbox', { name: 'Web draft' })).toBeDefined()
+    expect(view.getByRole('textbox', { name: 'Overlay draft' })).toBe(overlay)
+    view.unmount()
+    await fiber.dispose()
+    expect(view.queryByRole('textbox', { name: 'Overlay draft' })).toBeNull()
+    expect(slots.spec('shell.content')).toBeUndefined()
+    expect(slots.spec('shell.overlay')).toBeUndefined()
   })
 
   it('keeps Desktop sidebar shortcuts behind a foreground modal', async () => {
@@ -104,7 +153,7 @@ describe('ui-layout client apply', () => {
     if (command === undefined) throw new Error('sidebar shortcut was not registered')
     const registry = new ShortcutRegistry('desktop', 'macos')
     registry.register(command)
-    const handle = slots.entries('root')[0]!.store as ReturnType<typeof createLayoutStore>
+    const handle = slots.entries('shell.content')[0]!.store as ReturnType<typeof createLayoutStore>
     const width = () => handle.create().getSnapshot().layoutInfo.sidebar
     const gesture = { code: 'KeyB', meta: true, control: false, alt: false, shift: false,
       repeat: false, composing: false, defaultPrevented: false }
@@ -121,7 +170,7 @@ describe('ui-layout client apply', () => {
     const { ctx, slots, rendererHost } = await bench()
     const fiber = ctx.plugin({ inject: [...inject], apply })
     await fiber.await()
-    const entry = slots.entries('root')[0]!
+    const entry = slots.entries('shell.content')[0]!
     expect(entry.inject).toBeTypeOf('function')
     const handle = entry.store as ReturnType<typeof createLayoutStore>
     const instance = handle.create()
@@ -180,7 +229,7 @@ describe('ui-layout client apply', () => {
     const { ctx, slots } = await bench()
     const fiber = ctx.plugin({ inject: [...inject], apply })
     await fiber.await()
-    const entry = slots.entries('root')[0]
+    const entry = slots.entries('shell.content')[0]
     if (entry?.inject === undefined) throw new Error('the root entry must inject its media source')
     const first = entry.inject() as { hooks: { foldedLandscape: HostObservable<boolean> } }
     const second = entry.inject() as typeof first
@@ -205,7 +254,7 @@ describe('ui-layout client apply', () => {
     const { ctx, slots } = await bench()
     const fiber = ctx.plugin({ inject: [...inject], apply })
     await fiber.await()
-    const entry = slots.entries('root')[0]
+    const entry = slots.entries('shell.content')[0]
     if (entry?.inject === undefined) throw new Error('the root entry must inject its media source')
     const source = (entry.inject() as { hooks: { foldedLandscape: HostObservable<boolean> } }).hooks.foldedLandscape
     expect(source.getSnapshot()).toBe(false)
@@ -223,6 +272,7 @@ describe('ui-layout client apply', () => {
     await fiber.dispose()
     expect(ctx.get('layout')).toBeUndefined()
     expect(slots.entries('root')).toHaveLength(0)
+    expect(slots.spec('shell.content')).toBeUndefined()
     expect(slots.spec('sidebar')).toBeUndefined()
     expect(slots.spec('main')).toBeUndefined()
     expect(slots.spec('rightbar')).toBeUndefined()

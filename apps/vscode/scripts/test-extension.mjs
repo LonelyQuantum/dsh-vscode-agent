@@ -179,7 +179,7 @@ try {
           if (message.id !== id) return
           clearTimeout(timer)
           cdp.off('Target.receivedMessageFromTarget', done)
-          if (message.error) reject(new Error('VS Code test target refused a CDP command'))
+          if (message.error) reject(new Error(`VS Code test target refused ${method} (${message.error.code}): ${message.error.message}`))
           else resolve(message.result)
         }
         const timer = setTimeout(() => { cdp.off('Target.receivedMessageFromTarget', done); reject(new Error('Webview test command timed out')) }, 15_000)

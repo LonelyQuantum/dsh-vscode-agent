@@ -1,6 +1,6 @@
 /** Fake credentials enter only native password controls; model requests use a loopback fixture. */
 import { strict as assert } from 'node:assert'
-import { glob, mkdir, readFile, writeFile } from 'node:fs/promises'
+import { glob, mkdir, readFile, readdir, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 
 /**
@@ -103,22 +103,12 @@ async function checkFileDownload({ browser, root, evaluate, request, waitFor }, 
   const directory = join(root, 'downloads')
   await mkdir(directory)
   const cdp = await browser.newBrowserCDPSession()
-  const started = new Map()
-  const states = new Map()
-  const began = event => { started.set(event.guid, event) }
-  const progressed = event => { states.set(event.guid, event.state) }
-  cdp.on('Browser.downloadWillBegin', began)
-  cdp.on('Browser.downloadProgress', progressed)
-  let browserContextId
   let configured = false
+  let phase = 'configure temporary download directory'
   try {
-    const target = (await cdp.send('Target.getTargets')).targetInfos
-      .find(target => target.type === 'iframe' && target.url.startsWith('vscode-webview://'))
-    assert.ok(target, 'The isolated editor has no Webview download context')
-    browserContextId = target.browserContextId
-    // Refuse the check if Chromium cannot confine saves to the owned directory.
-    await cdp.send('Browser.setDownloadBehavior', { behavior: 'allow', downloadPath: directory,
-      eventsEnabled: true, ...(browserContextId === undefined ? {} : { browserContextId }) })
+    // Electron's Webview context is the default, not an addressable Browser context.
+    // This connection belongs solely to the test-owned editor process.
+    await cdp.send('Browser.setDownloadBehavior', { behavior: 'allow', downloadPath: directory })
     configured = true
     const point = selector => evaluate(`const item = ${selector};
       if (!item || item.disabled || item.getAttribute('aria-disabled') === 'true') return null;
@@ -132,28 +122,30 @@ async function checkFileDownload({ browser, root, evaluate, request, waitFor }, 
       await request('Input.dispatchMouseEvent', { type: 'mousePressed', button, clickCount: 1, ...location })
       await request('Input.dispatchMouseEvent', { type: 'mouseReleased', button, clickCount: 1, ...location })
     }
+    phase = 'open the file context menu'
     await click(await waitFor(() => point('[...root.querySelectorAll("button")].find(item => item.textContent.trim() === "Download fixture")')), 'right')
+    await waitFor(() => point('[...doc.querySelectorAll("[role=menuitem]")].find(item => item.textContent.trim() === "Download")'))
+    phase = 'dismiss the context menu with Escape'
+    await request('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 })
+    await request('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 })
+    await waitFor(() => evaluate('return !doc.querySelector("[role=menu]")'))
+    phase = 'reopen the file context menu'
+    await click(await waitFor(() => point('[...root.querySelectorAll("button")].find(item => item.textContent.trim() === "Download fixture")')), 'right')
+    phase = 'select the Download menu item'
     await click(await waitFor(() => point('[...doc.querySelectorAll("[role=menuitem]")].find(item => item.textContent.trim() === "Download")')), 'left')
-    const download = await waitFor(() => [...started.values()].find(event => event.suggestedFilename === 'menu-download.txt'))
-    await waitFor(() => {
-      assert.notEqual(states.get(download.guid), 'canceled', 'The file-menu download was cancelled')
-      return states.get(download.guid) === 'completed'
+    phase = 'verify the completed file on disk'
+    const downloaded = await waitFor(async () => {
+      try { return await readFile(join(directory, 'menu-download.txt')) }
+      catch (error) { if (error.code !== 'ENOENT') throw error }
     })
-    assert.equal(started.size, 1, 'One file-menu action must start one download')
-    assert.deepEqual(await readFile(join(directory, download.suggestedFilename)), expected)
+    assert.deepEqual(downloaded, expected)
+    assert.deepEqual(await readdir(directory), ['menu-download.txt'], 'One action must finish one file without partial downloads')
     console.log('VSCODE_FILE_MENU_DOWNLOAD_OK')
+  } catch (error) {
+    throw new Error(`File-menu download check failed: ${phase}`, { cause: error })
   } finally {
-    try {
-      for (const guid of started.keys()) if (!['completed', 'canceled'].includes(states.get(guid))) {
-        await cdp.send('Browser.cancelDownload', { guid, ...(browserContextId === undefined ? {} : { browserContextId }) })
-      }
-      await waitFor(() => [...started.keys()].every(guid => ['completed', 'canceled'].includes(states.get(guid))), 15_000)
-      if (configured) await cdp.send('Browser.setDownloadBehavior', { behavior: 'deny', eventsEnabled: false,
-        ...(browserContextId === undefined ? {} : { browserContextId }) })
-    } finally {
-      cdp.off('Browser.downloadWillBegin', began)
-      cdp.off('Browser.downloadProgress', progressed)
-      await cdp.detach()
-    }
+    // The outer harness awaits editor shutdown before removing any incomplete downloads.
+    try { if (configured) await cdp.send('Browser.setDownloadBehavior', { behavior: 'deny' }) }
+    finally { await cdp.detach() }
   }
 }

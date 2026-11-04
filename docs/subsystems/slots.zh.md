@@ -22,7 +22,7 @@ root 作用域的 list `sidebar.panellist.actions`、`conversation.session.heade
 
 声明一个 child 会同时产生三种效果：令该 child key 生效、授权 parent entry 调用 `renderSlot` 或 `renderSlotChain`，以及记录运行时 dispatch 规格。每个声明只能有一个存活 owner。向未声明 slot 注册，或重复声明其他 entry 已拥有的 child，都会在插件激活时失败。
 
-`root` 是唯一内建声明，也是唯一由 Cordis service 自身渲染的 key。`ui-renderer` 调用 `ctx.slots.renderSlot('root', {})`；其余每个后代都通过声明它的 entry 所收到的 `renderSlot` 或 `renderSlotChain` prop 渲染。
+`root` 是唯一内建声明，也是唯一由 Cordis service 自身渲染的 key。`ui-renderer` 调用 `ctx.slots.renderSlot('root', {})`；其余每个后代都通过声明它的 entry 所收到的 `renderSlot` 或 `renderSlotChain` prop 渲染。[布局外壳](../../packages/client/ui-layout/README.zh.md#use-this-package)拥有 `shell.content` 与 `shell.overlay`；宿主专用布局替换内容 slot，同时保留共享浮层。
 
 注册和声明遵循 Cordis effect 生命周期。销毁一个 entry 会移除其贡献，并递归折叠它声明的 child slots。因此，向其他包的 slot 贡献功能时使用 `ctx.slots.inject(key, callback)`：callback 会在每段声明生命周期内运行，owner 折叠时其 effect 随之移除，owner 再次挂载时则重新运行。
 
@@ -126,18 +126,19 @@ Renderer 还会根据声明的 store 创建 `useStore`，并根据声明的 loca
 下面的 Conversation 路径区分声明所有者与可复用 Factory 根，省略无关的外壳位置。条目拥有其声明的子 Slot；Factory 在其定义注册期间拥有子 Slot 声明。方括号标出默认 React 组件，普通 React 后代组件可以渲染其所有者的 Slot。Factory 调用指向独立的可复用定义，不是新的 Slot 声明。
 
 ```text
-root [AppFrame]
-└─ main[key=conversation] [ConversationPanel]
-   └─ main.conversation [ConversationRoot / ConversationMainPanel]
-      ├─ conversation.header [ConversationHeader]
-      │  ├─ conversation.header.leading
-      │  └─ conversation.session.header [ConversationSessionHeader]
-      │     ├─ conversation.session.header.lineage
-      │     ├─ conversation.session.header.actions
-      │     ├─ conversation.session.header.utilities
-      │     ├─ conversation.session.header.views.actions
-      │     └─ conversation.session.header.corner
-      └─ calls Factory: conversation.content
+root [Shell]
+└─ shell.content [AppFrame]
+   └─ main[key=conversation] [ConversationPanel]
+      └─ main.conversation [ConversationRoot / ConversationMainPanel]
+         ├─ conversation.header [ConversationHeader]
+         │  ├─ conversation.header.leading
+         │  └─ conversation.session.header [ConversationSessionHeader]
+         │     ├─ conversation.session.header.lineage
+         │     ├─ conversation.session.header.actions
+         │     ├─ conversation.session.header.utilities
+         │     ├─ conversation.session.header.views.actions
+         │     └─ conversation.session.header.corner
+         └─ calls Factory: conversation.content
 
 Factory: conversation.content [ConversationContent]
 ├─ conversation.session [ConversationSession / DefaultConversationViews]

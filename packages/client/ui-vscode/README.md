@@ -55,7 +55,7 @@ When the connected Host announces another release, an editor notice offers **Not
 <details>
 <summary>Implementation internals — click to expand</summary>
 
-The plugin selects a higher-priority root occupant while retaining the Web layout's declarations and services. Its session-optional child renders `conversation.content`; it does not duplicate Session projection, tool rendering, or the composer. Startup waits for both remote baselines before resolving workspace membership. Disposal detaches subscriptions and prevents a late workspace result from changing navigation. Failed startup remains visible until retry.
+The plugin selects a higher-priority `shell.content` occupant while retaining the Web layout's declarations and services. The shared root keeps `shell.overlay` mounted, so context menus and file actions remain available in the editor. The plugin replaces only the `host-release-change` overlay cell with empty content; its nonmodal release notice preserves input focus. Its session-optional child renders `conversation.content`; it does not duplicate Session projection, tool rendering, or the composer. Startup waits for both remote baselines before resolving workspace membership. Disposal detaches subscriptions and prevents a late workspace result from changing navigation. Failed startup remains visible until retry.
 
 The carrier stores only the selected Session id in Webview state. The Session controller remains authoritative for conversation data. See [registration](src/client/index.ts) and [presentation](src/client/Conversation.tsx).
 

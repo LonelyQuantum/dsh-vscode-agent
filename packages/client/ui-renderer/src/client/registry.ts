@@ -30,8 +30,8 @@ declare module '@deepseek-ai/dsh-client-ui-slots' {
     /**
      * The built-in render-tree root hole (seeded by SlotCore): the one slot the
      * shell itself renders, and the ancestor of every other seat. OCCUPIED by
-     * ui-layout's AppFrame, which declares the sidebar, conversation, details,
-     * and shell.overlay seats inside it.
+     * ui-layout's Shell, which declares shell.content and shell.overlay.
+     * Replace shell.content to retain shared menus and other overlays.
      *
      * DO NOT register here. This is a single slot, so a second entry does not
      * sit beside the frame — it shadows it, and a dynamically registered entry
