@@ -2,7 +2,7 @@
   "name": "dsh-vscode-agent",
   "displayName": "DSH Agent (Community Preview)",
   "description": "%description%",
-  "version": "0.0.2-alpha.2",
+  "version": "0.0.2-alpha.3",
   "publisher": "LonelyQuantum",
   "author": { "name": "LonelyQuantum", "url": "https://github.com/LonelyQuantum" },
   "license": "MIT",

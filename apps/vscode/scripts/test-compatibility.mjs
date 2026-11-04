@@ -245,7 +245,12 @@ export async function runCompatibilityCheck({ root, workspace, evaluate, request
         && event.data.source.kind === 'user-question-reply').length, 1)
     } else if (selected === 'reminder') {
       phase = 'create a reminder through the standard alpha Schedule tools'
-      await send('Call schedule_create exactly once with {"title":"Editor reminder","after_seconds":5,"prompt":"Reply exactly REMINDER_DELIVERED. Do not call any tools."}. After successful creation reply only REMINDER_CREATED. Do not repeat the reminder instructions or claim it has run; its due follow-up will arrive as new user input. Do not call any other tool.')
+      const sessionId = await evaluate('return doc.defaultView.__DSH_VSCODE__.lastSession()')
+      // Arm delivery after creation and card rendering, independent of real-provider latency.
+      const startsAt = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}Z$/, 'Z')
+      const reminder = { title: 'Editor reminder', rrule: `DTSTART:${startsAt}\nRRULE:FREQ=DAILY;COUNT=1`,
+        target: 'this_session', prompt: 'Reply exactly REMINDER_DELIVERED. Do not call any tools.' }
+      await send(`Call schedule_create exactly once with ${JSON.stringify(reminder)}. After successful creation reply only REMINDER_CREATED. Do not repeat the reminder instructions or claim it has run; its due follow-up will arrive as new user input. Do not call any other tool.`)
       await completed('REMINDER_CREATED')
       const createdEvents = await currentEvents()
       const calls = createdEvents.filter(event => event.type === 'tool/call' && event.data.name === 'schedule_create')
@@ -254,6 +259,10 @@ export async function runCompatibilityCheck({ root, workspace, evaluate, request
       assert.ok(result && result.data.error === undefined, 'Reminder creation did not settle successfully')
       const record = JSON.parse(result.data.message.content.find(block => block.type === 'text').text)
       assert.ok(typeof record.title === 'string' && record.title.length > 0, 'The created reminder has no title')
+      assert.equal(record.kind, 'rrule', 'The model must use the current Schedule creation schema')
+      assert.equal(record.rrule, reminder.rrule)
+      assert.equal(record.status, 'active')
+      assert.deepEqual(record.target, { kind: 'session', sessionId })
       phase = 'render the created reminder card'
       await waitFor(async () => {
         reminderObservation = await evaluate(`const cards = [...root.querySelectorAll('[data-tool="schedule_create"]:not([data-state])')];
@@ -262,6 +271,13 @@ export async function runCompatibilityCheck({ root, workspace, evaluate, request
             hasRoot: !!root, listVisible: !!root?.querySelector('nav') }`)
         return reminderObservation.titleVisible
       })
+      phase = 'arm the same reminder through revision-checked Host task management'
+      const armed = await rpc('schedule/edit', { request: { id: record.id, action: 'update',
+        expectedUpdatedAt: record.updatedAt ?? null, patch: { timing: { kind: 'after', after_seconds: 5 } } } })
+      assert.equal(armed.id, record.id)
+      assert.equal(armed.kind, 'after')
+      assert.equal(armed.status, 'active')
+      assert.deepEqual(armed.target, record.target)
       phase = 'observe the due reminder in the conversation'
       await waitFor(async () => {
         const events = await currentEvents()
@@ -274,6 +290,9 @@ export async function runCompatibilityCheck({ root, workspace, evaluate, request
       assert.ok(events.some(event => event.type === 'assistant/message' && JSON.stringify(event.data).includes('REMINDER_DELIVERED')))
       const deliveries = events.filter(event => event.type === 'user/message' && event.data.source.kind === 'schedule')
       assert.equal(deliveries.length, 1)
+      const finished = await rpc('schedule/view', { request: { id: record.id } })
+      assert.equal(finished.status, 'ended')
+      assert.equal(finished.lastDelivery?.targetSessionId, sessionId)
       phase = 'restore the reminder without duplicate delivery'
       await restart()
       await waitFor(() => evaluate('return root.innerText.includes("REMINDER_DELIVERED")'))

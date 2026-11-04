@@ -14,7 +14,18 @@ Maintain separate alpha and RC development lines, initially targeting official `
 
 Keep a thin VS Code Extension Host and an embedded DSH Client with an editor-specific layout. Default to one shared Desktop-profile backend per canonical Harness home, started by either native client through the shared profile runner; retain isolated mode only as an explicit choice. DSH owns provider configuration, credentials, conversations, permissions, and execution. Qualify Windows local-workspace distribution first; additional operating systems and remote workspaces require separate milestones.
 
-### Current release adaptation — 2026-10-31
+### Current release adaptation — 2026-11-04
+
+Alpha adaptation targets official `dsh-v0.2.2-alpha.3` on `develop/vscode-alpha`, with extension version `0.0.2-alpha.3`. RC remains on `dsh-v0.2.1-rc.5` with extension `0.0.2-rc.2`. Merge the tagged Alpha release forward and preserve existing commits, tags and published artifacts. The work below is in progress; prior Alpha2 acceptance does not qualify the new archive.
+
+| Work | Required evidence | Status |
+|---|---|---|
+| Integrate Cordis and Client changes | Resolve configuration and conversation-entry conflicts, retain the editor navigation service, and rebuild the production dependency closure. | In progress |
+| Verify shared runtime and permissions | Exercise independent startup, shared credentials/history/approvals, plugin changes, scheduled-task storage migration and Auto teardown against the new tagged runtime. Check the upstream file-observation defaults without changing sandbox or Review policy. | Pending |
+| Verify editor and history behavior | Check first configuration, immediate Enter submission, file navigation and attachments, historical Session restoration, and compacted-history updates. | Pending |
+| Qualify Windows distribution | Run focused tests, artifact/compiler checks and documentation checks before packaging; then validate the exact VSIX in an isolated editor installation and audit source/history/archive for sensitive data. Record the final checksum and actual results. | Pending |
+
+### Previous release adaptation — 2026-10-31
 
 The approved baselines are official `dsh-v0.2.1-rc.5` for `develop/vscode-rc` and `dsh-v0.2.2-alpha.2` for `develop/vscode-alpha`. The corresponding extension versions are `0.0.2-rc.2` and `0.0.2-alpha.2`. Both integrate their own release tag by merge-forward, preserving existing published commits, tags and assets. Alpha requires external Node 24.9 or newer; RC retains its release's Node requirement. Both use pnpm `11.28.5`. Local `master` mirrors the fetched official [master branch](https://github.com/deepseek-ai/deepseek-harness/tree/master).
 

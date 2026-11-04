@@ -112,7 +112,8 @@ try {
   if (ui) environment.DSH_VSCODE_TEST_UI = root
   if (values.onboarding) {
     const { startMockLlmServer } = await import('../../../packages/test-support/llm-mock-server/lib/index.js')
-    mockProvider = await startMockLlmServer({ sequence: ['success'], repeatLast: true, successText: 'NATIVE_ONBOARDING_DONE' })
+    mockProvider = await startMockLlmServer({ sequence: ['success'], repeatLast: true,
+      successText: 'NATIVE_ONBOARDING_DONE\n\n[Download fixture](./menu-download.txt)' })
     environment.DSH_VSCODE_TEST_ONBOARDING = '1'
   }
   if (values['shared-home']) environment.DSH_VSCODE_TEST_SHARED = '1'

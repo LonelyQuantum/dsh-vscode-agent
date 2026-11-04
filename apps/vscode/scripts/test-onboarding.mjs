@@ -1,6 +1,6 @@
 /** Fake credentials enter only native password controls; model requests use a loopback fixture. */
 import { strict as assert } from 'node:assert'
-import { glob, readFile, writeFile } from 'node:fs/promises'
+import { glob, mkdir, readFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 
 /**
@@ -9,6 +9,8 @@ import { join } from 'node:path'
  * @returns Completion after native setup, durable transcript and key rotation agree.
  */
 export async function runOnboardingCheck({ browser, root, evaluate, request, waitFor, readIfPresent, endpoint, provider, home }) {
+  const downloadBytes = Buffer.from('Original file bytes\r\n\u6587\u4ef6\u4e0b\u8f7d\u9a8c\u6536\n', 'utf8')
+  await writeFile(join(root, 'workspace/menu-download.txt'), downloadBytes, { flag: 'wx' })
   const page = await waitFor(() => browser.contexts()[0].pages().find(page => page.url().includes('workbench')))
   const widget = page.locator('.quick-input-widget:visible')
   const pick = async (title, label) => {
@@ -79,6 +81,7 @@ export async function runOnboardingCheck({ browser, root, evaluate, request, wai
   await send('Native onboarding first turn')
   assert.equal(provider.requests.at(-1)?.body?.model, 'deepseek-flash')
   assert.equal(provider.requests.at(-1)?.headers['x-api-key'], key)
+  await checkFileDownload({ browser, root, evaluate, request, waitFor }, downloadBytes)
   await configure('fixture-only-editor-rotated-key', true)
   await send('Native onboarding rotated turn')
   assert.equal(provider.requests.at(-1)?.body?.model, 'deepseek-flash')
@@ -93,4 +96,64 @@ export async function runOnboardingCheck({ browser, root, evaluate, request, wai
   }
   assert.equal(submitted, 2)
   console.log('VSCODE_NATIVE_SHARED_ONBOARDING_OK')
+}
+
+/** Check the actual file-menu download into this isolated editor's temporary directory. */
+async function checkFileDownload({ browser, root, evaluate, request, waitFor }, expected) {
+  const directory = join(root, 'downloads')
+  await mkdir(directory)
+  const cdp = await browser.newBrowserCDPSession()
+  const started = new Map()
+  const states = new Map()
+  const began = event => { started.set(event.guid, event) }
+  const progressed = event => { states.set(event.guid, event.state) }
+  cdp.on('Browser.downloadWillBegin', began)
+  cdp.on('Browser.downloadProgress', progressed)
+  let browserContextId
+  let configured = false
+  try {
+    const target = (await cdp.send('Target.getTargets')).targetInfos
+      .find(target => target.type === 'iframe' && target.url.startsWith('vscode-webview://'))
+    assert.ok(target, 'The isolated editor has no Webview download context')
+    browserContextId = target.browserContextId
+    // Refuse the check if Chromium cannot confine saves to the owned directory.
+    await cdp.send('Browser.setDownloadBehavior', { behavior: 'allow', downloadPath: directory,
+      eventsEnabled: true, ...(browserContextId === undefined ? {} : { browserContextId }) })
+    configured = true
+    const point = selector => evaluate(`const item = ${selector};
+      if (!item || item.disabled || item.getAttribute('aria-disabled') === 'true') return null;
+      item.scrollIntoView({ block: 'nearest' });
+      const box = item.getBoundingClientRect();
+      const x = box.x + box.width / 2, y = box.y + box.height / 2;
+      if (!item.contains(doc.elementFromPoint(x, y))) return null;
+      const offset = doc === document ? undefined : doc.defaultView.frameElement?.getBoundingClientRect();
+      return { x: x + (offset?.x ?? 0), y: y + (offset?.y ?? 0) }`)
+    const click = async (location, button) => {
+      await request('Input.dispatchMouseEvent', { type: 'mousePressed', button, clickCount: 1, ...location })
+      await request('Input.dispatchMouseEvent', { type: 'mouseReleased', button, clickCount: 1, ...location })
+    }
+    await click(await waitFor(() => point('[...root.querySelectorAll("button")].find(item => item.textContent.trim() === "Download fixture")')), 'right')
+    await click(await waitFor(() => point('[...doc.querySelectorAll("[role=menuitem]")].find(item => item.textContent.trim() === "Download")')), 'left')
+    const download = await waitFor(() => [...started.values()].find(event => event.suggestedFilename === 'menu-download.txt'))
+    await waitFor(() => {
+      assert.notEqual(states.get(download.guid), 'canceled', 'The file-menu download was cancelled')
+      return states.get(download.guid) === 'completed'
+    })
+    assert.equal(started.size, 1, 'One file-menu action must start one download')
+    assert.deepEqual(await readFile(join(directory, download.suggestedFilename)), expected)
+    console.log('VSCODE_FILE_MENU_DOWNLOAD_OK')
+  } finally {
+    try {
+      for (const guid of started.keys()) if (!['completed', 'canceled'].includes(states.get(guid))) {
+        await cdp.send('Browser.cancelDownload', { guid, ...(browserContextId === undefined ? {} : { browserContextId }) })
+      }
+      await waitFor(() => [...started.keys()].every(guid => ['completed', 'canceled'].includes(states.get(guid))), 15_000)
+      if (configured) await cdp.send('Browser.setDownloadBehavior', { behavior: 'deny', eventsEnabled: false,
+        ...(browserContextId === undefined ? {} : { browserContextId }) })
+    } finally {
+      cdp.off('Browser.downloadWillBegin', began)
+      cdp.off('Browser.downloadProgress', progressed)
+      await cdp.detach()
+    }
+  }
 }
