@@ -5,6 +5,7 @@ import { dirname, join } from 'node:path'
 import * as yaml from 'js-yaml'
 import { compressZstdFrame, generationLogPath, readSessionLog } from '../lib/session-log.mjs'
 import { autoRemovalReady, compatibilityEvents } from './compatibility-state.mjs'
+import { assertReminderDelivery } from './schedule-delivery.mjs'
 
 /**
  * Exercise one compatibility path through the real Webview and its test-owned runtime.
@@ -281,23 +282,22 @@ export async function runCompatibilityCheck({ root, workspace, evaluate, request
       phase = 'observe the due reminder in the conversation'
       await waitFor(async () => {
         const events = await currentEvents()
-        const delivery = events.find(event => event.type === 'user/message' && event.data.source.kind === 'schedule')
+        const delivery = events.find(event => event.type === 'user/message' && event.data.source.kind === 'schedule'
+          && event.data.content.some(block => block.type === 'text' && block.text.startsWith('[SCHEDULE REMINDER]\n')))
         return delivery !== undefined && events.some(event => event.type === 'assistant/message' && event.seq > delivery.seq
           && JSON.stringify(event.data).includes('REMINDER_DELIVERED'))
           && await evaluate(`return root.innerText.includes('REMINDER_DELIVERED') && !root.querySelector('[data-streaming="true"]')`)
       }, 90_000)
-      const events = await currentEvents()
-      assert.ok(events.some(event => event.type === 'assistant/message' && JSON.stringify(event.data).includes('REMINDER_DELIVERED')))
-      const deliveries = events.filter(event => event.type === 'user/message' && event.data.source.kind === 'schedule')
-      assert.equal(deliveries.length, 1)
-      const finished = await rpc('schedule/view', { request: { id: record.id } })
-      assert.equal(finished.status, 'ended')
-      assert.equal(finished.lastDelivery?.targetSessionId, sessionId)
+      const observeDelivery = async () => assertReminderDelivery(await currentEvents(), {
+        scheduleId: record.id, sessionId, prompt: reminder.prompt,
+        finished: await rpc('schedule/view', { request: { id: record.id } }),
+        history: await rpc('schedule/history', { request: { id: record.id, limit: 10 } }),
+      })
+      const delivered = await observeDelivery()
       phase = 'restore the reminder without duplicate delivery'
       await restart()
       await waitFor(() => evaluate('return root.innerText.includes("REMINDER_DELIVERED")'))
-      assert.equal((await currentEvents()).filter(event => event.type === 'user/message'
-        && event.data.source.kind === 'schedule').length, 1)
+      assert.deepEqual(await observeDelivery(), delivered, 'Restart changed the reminder messages or delivery history')
     } else {
       phase = 'finish the initial Session before changing its preset'
       await send('Reply only PRESET_SETUP_DONE. Do not call tools.')
