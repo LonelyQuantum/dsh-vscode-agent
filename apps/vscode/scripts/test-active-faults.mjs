@@ -1,4 +1,5 @@
 /** Active-turn qualification through the real Webview; plugin artifacts belong to a test-owned profile. */
+import { typeText } from './keyboard-input.mjs'
 import { strict as assert } from 'node:assert'
 import { glob, mkdir, readFile, rename, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
@@ -104,7 +105,7 @@ export async function runFaultChecks({ root, evaluate, request, contextId, waitF
     await evaluate('root.querySelector("[data-composer-input]").focus()')
     await waitFor(() => evaluate('return doc.activeElement === root.querySelector("[data-composer-input]")'))
     phase = 'insert the model request draft'
-    await request('Input.insertText', { text: prompt })
+    await typeText(request, prompt)
     await waitFor(() => evaluate(`return root.querySelector('[data-composer-input]').textContent === ${JSON.stringify(prompt)}`))
     phase = 'submit one model request'
     await request('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 })
@@ -114,7 +115,7 @@ export async function runFaultChecks({ root, evaluate, request, contextId, waitF
     const messages = await evaluate("return [...root.querySelectorAll('[data-user-message]')].map(message => message.textContent)")
     await evaluate('root.querySelector("[data-composer-input]").focus()')
     await waitFor(() => evaluate('return doc.activeElement === root.querySelector("[data-composer-input]")'))
-    await request('Input.insertText', { text: 'UNSENT_ACTIVE_FAULT_DRAFT' })
+    await typeText(request, 'UNSENT_ACTIVE_FAULT_DRAFT')
     await waitFor(() => evaluate('return root.querySelector("[data-composer-input]").textContent === "UNSENT_ACTIVE_FAULT_DRAFT"'))
     phase = 'observe real streamed content'
     await waitFor(async () => await active() && await evaluate("return [...root.querySelectorAll('[data-streaming=true]')].some(node => node.textContent.length > 100)"), 90_000)

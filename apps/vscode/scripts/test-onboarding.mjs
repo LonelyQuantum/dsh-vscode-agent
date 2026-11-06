@@ -1,4 +1,5 @@
 /** Fake credentials enter only native password controls; model requests use a loopback fixture. */
+import { typeText } from './keyboard-input.mjs'
 import { strict as assert } from 'node:assert'
 import { glob, mkdir, readFile, readdir, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
@@ -61,7 +62,7 @@ export async function runOnboardingCheck({ browser, root, evaluate, request, wai
     `))
     const previousRequests = provider.requests.length
     await evaluate('root.querySelector("[data-composer-input]").focus()')
-    await request('Input.insertText', { text: marker })
+    await typeText(request, marker)
     await request('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 })
     await request('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 })
     try {
