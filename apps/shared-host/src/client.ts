@@ -175,11 +175,12 @@ export async function acquireSharedHost(options: AcquireSharedHost): Promise<Sha
   await mkdir(options.home, { recursive: true, mode: 0o700 })
   const home = await realpath(options.home)
   const directory = await controlDirectory(home)
-  const connect = async (): Promise<SharedHostClient | undefined> => SharedHostClient.connect(
-    parseEndpoint(await readRecord(join(directory, 'endpoint.json'))), options.version, options.role,
-    options.platformSession, options.pluginOperation)
+  const endpointPath = join(directory, 'endpoint.json')
+  const connect = (endpoint: Endpoint | undefined): Promise<SharedHostClient | undefined> => SharedHostClient.connect(
+    endpoint, options.version, options.role, options.platformSession, options.pluginOperation)
   return await withFileLock(join(directory, 'startup'), async () => {
-    const existing = await connect()
+    const previousEndpoint = parseEndpoint(await readRecord(endpointPath))
+    const existing = await connect(previousEndpoint)
     if (existing) return existing
     await options.prepare?.()
     let launch: SharedLaunch | undefined
@@ -221,7 +222,10 @@ export async function acquireSharedHost(options: AcquireSharedHost): Promise<Sha
     const deadline = Date.now() + 120_000
     try {
       while (Date.now() < deadline) {
-        const client = await connect()
+        const endpoint = parseEndpoint(await readRecord(endpointPath))
+        // A reused port or PID may still have discovery from the previous process.
+        const client = endpoint?.pid === child.pid && endpoint?.token !== previousEndpoint?.token
+          ? await connect(endpoint) : undefined
         if (client) return client
         if (failure) throw failure
         await delay(50)
