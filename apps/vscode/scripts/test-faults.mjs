@@ -34,7 +34,19 @@ export async function runFaultChecks({ root, workspace, evaluate, request, conte
     await waitFor(() => evaluate("return doc.activeElement === root.querySelector('[data-composer-input]')"))
     phase = 'insert draft through keyboard transport'
     await request('Input.insertText', { text })
-    await waitFor(() => evaluate(`return root.querySelector('[data-composer-input]').textContent.includes(${JSON.stringify(text)})`))
+    try {
+      await waitFor(() => evaluate(`return root.querySelector('[data-composer-input]').textContent.includes(${JSON.stringify(text)})`))
+    } catch (error) {
+      const view = await evaluate(`const input = root?.querySelector('[data-composer-input]');
+        const selection = doc.defaultView.getSelection();
+        return { input: input?.outerHTML, active: doc.activeElement?.outerHTML?.slice(0, 1500),
+          focused: doc.hasFocus(), inputContainsSelection: input?.contains(selection?.anchorNode),
+          selection: { anchor: selection?.anchorNode?.nodeName, anchorText: selection?.anchorNode?.textContent?.slice(0, 300),
+            focus: selection?.focusNode?.nodeName, rangeCount: selection?.rangeCount },
+          session: doc.defaultView.__DSH_VSCODE__.lastSession() }`)
+      await writeFile(new URL('../lib/fault-input-failure.json', import.meta.url), JSON.stringify({ phase, view }, null, 2))
+      throw error
+    }
     phase = 'submit model prompt'
     await key('Enter', 'Enter', 13)
     await waitFor(() => evaluate(`return [...root.querySelectorAll('[data-user-message]')].some(message => message.textContent.includes(${JSON.stringify(text)}))`))
