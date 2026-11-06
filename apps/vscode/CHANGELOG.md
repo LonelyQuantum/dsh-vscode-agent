@@ -4,17 +4,27 @@ English | [中文](CHANGELOG.zh.md)
 
 ## Unreleased
 
-- Adapt RC to DSH `0.2.1-rc.5` with extension version `0.0.2-rc.2`; preserve released tags and assets.
-- Follow upstream reasoning display text and raw-output separation, view-tooltip fixes and clean ACP protocol output.
+- Adapt the RC line to DSH `0.2.2-rc.1` as extension `0.0.2-rc.3`, including the shared runtime, transport and editor layout qualified on Alpha3.
 
-## 0.0.2-rc.1 — 2026-10-24
+- Target DSH `0.2.2-alpha.3` as extension `0.0.2-alpha.3`; retain separate Alpha and RC runtime homes.
+- Keep shared context menus mounted in the editor layout so attachment and file actions can open; retain the nonmodal release notice without a second focus-taking dialog.
 
-- Adapt RC to DSH `0.2.1-rc.3` with extension version `0.0.2-rc.1`; retain existing published artifacts unchanged.
-- Retain the editor's single-column conversation layout while adopting RC3 blank-draft reuse and the official API-key model catalog refresh.
-- Disclose authenticated model-list metadata requests separately from inference and optional Search/Fetch requests.
-- Port command-safe editor capture, declared-model onboarding, release-aware page reload and reconnecting shell HMR Fetch from the Alpha line.
-- Preserve the upstream display-only `1017` badge and opt-in Search/Fetch defaults; document their separate endpoint and original-question transmission.
+- Adapt to DSH `0.2.2-alpha.2` as extension `0.0.2-alpha.2`, requiring external Node 24.9 or newer.
+- Resolve exported Client images through exact native resource permissions and stream raw attachments up to 50 MiB without enlarging ordinary RPC frames.
+- Preserve shared startup and read-only Auto teardown across the new Peer, Session and permission lifecycles.
+- Adapt the Alpha development line to DSH `0.2.1-alpha.5`, retaining independent extension versioning and the RC release line.
+- Show Host release changes in the editor and reload current Client startup data without stopping the shared backend.
+- Preserve command labels and argument text when attaching editor context at the composer caret.
+- Retain plugin-event reconnect and cancellation on the shell HMR Fetch path, with bounded buffering and explicit terminal failures.
 - Fix view replacement during asynchronous startup; retain one runtime and transport, cancel queued opens on stop, and ignore superseded view disposal.
+
+## 0.0.2-alpha.1 — 2026-10-13
+
+- Port the RC extension to DSH `0.2.1-alpha.2`, retaining independent shared startup, native provider configuration and editor context.
+- Adopt alpha’s startup authority and preset-service APIs; preserve its working-directory service, structured drafts and Session projections.
+- Keep extension versions independent of DSH, with separate `alpha.N` and `rc.N` prerelease sequences; include both versions in VSIX filenames.
+- Offer provider-declared model choices during first-key configuration and preserve existing model capabilities.
+- Keep API configuration on the Agent view title key action and remove the duplicate composer-footer button.
 
 ## 0.0.1 — 2026-10-11
 

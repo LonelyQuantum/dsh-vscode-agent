@@ -55,7 +55,7 @@ kind: "package-reference"
 <details>
 <summary>实现内部结构——点击展开</summary>
 
-插件选择优先级更高的根节点内容，同时保留 Web 布局的声明和服务。其允许无会话状态的子节点渲染 `conversation.content`，不重复实现会话投影、工具渲染或输入框。启动等待两份远程基线就绪后再解析工作区成员关系。dispose（资源释放）移除订阅，并阻止延迟返回的工作区结果改变导航。启动失败保持可见，直到用户重试。
+插件选择优先级更高的 `shell.content` 内容，同时保留 Web 布局的声明和服务。共享根节点继续挂载 `shell.overlay`，使编辑器中的右键菜单和文件操作保持可用。插件仅将 `host-release-change` 浮层单元替换为空内容；编辑器自己的非模态版本提示保留输入焦点。其允许无会话状态的子节点渲染 `conversation.content`，不重复实现会话投影、工具渲染或输入框。启动等待两份远程基线就绪后再解析工作区成员关系。dispose（资源释放）移除订阅，并阻止延迟返回的工作区结果改变导航。启动失败保持可见，直到用户重试。
 
 宿主只在 Webview 状态中保存选中的会话 id。会话控制器仍是对话数据的真源。参见[注册](src/client/index.ts)和[展示](src/client/Conversation.tsx)。
 
@@ -89,7 +89,6 @@ kind: "package-reference"
 
 - 原生文件只允许在宿主的工作区内打开；捕获差异需要原始 Host 会话仍存活。
 - 不渲染独立设置面板；凭据配置使用宿主的原生命令。
-- Web 和 Desktop 的导航菜单不属于嵌入式 Conversation Factory；插件浏览与 Creator 菜单入口保留在对应客户端中，不在编辑器内增加第二侧栏。
 
 <a id="dev-note"></a>
 ### 开发备注

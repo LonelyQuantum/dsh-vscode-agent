@@ -65,6 +65,7 @@ it('retains claimed commands and editor captures through a Host release notice a
   announced.resolve(undefined)
   const notice = page.getByRole('status').filter({ hasText: 'The shared backend changed versions' })
   await notice.waitFor()
+  expect(await page.getByRole('dialog').count()).toBe(0)
   expect(await input.evaluate(element => document.activeElement === element)).toBe(true)
   expect(await input.innerText()).toBe(before)
   expect(await input.locator('[data-composer-command]').textContent()).toBe('/goal')

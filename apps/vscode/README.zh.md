@@ -6,9 +6,9 @@
 
 ## 启动预览
 
-此 RC 开发线基于 DSH `0.2.1-rc.5`，扩展版本为 `0.0.2-rc.2`；已发布的 `0.0.2-rc.1` 预览保留其 RC3 运行时。更新后须重新构建；旧 VSIX 包含不同的运行时。通过 `dsh.desktopHome` 为 RC 选择独立的 Harness 主目录；共享时使用本 fork 匹配的 RC Desktop。不要跨开发线共用主目录，也不要因会话格式均为 V4 就假定允许降级。保留已有代际，在升级前先使用主目录副本验证。源码检查与安装产物验收分别记录。
+此 RC 开发线以扩展 `0.0.2-rc.3` 适配 DSH `0.2.2-rc.1`。各开发线通过 `dsh.desktopHome` 使用独立的 Harness 主目录，共享时配对本 fork 匹配版本的 Desktop。保留已有会话代际，并在主目录副本上验证升级。各存储及 profile 格式的降级兼容性需要独立于 Session V4 评估。更新 DSH 基线后重新构建，并分别验收源码及生成的 VSIX。升级旧 RC 主目录前，阅读[定时任务存储迁移](../../docs/upgrade-guide/v0.2.2-alpha.2/schedule-remote-host-tasks/guide.zh.md)和[统一工作树入口](../../docs/upgrade-guide/v0.2.2-alpha.2/forge-worktree-entry/guide.zh.md)指南。
 
-需要桌面版 VS Code 1.106 或更新版本，以及一个已信任的本地文件夹；编辑器自行冷启动或独立模式还需要满足 `^22.19.0 || >=24.0.0` 的 Node。在仓库根目录先构建共享应用，再构建扩展：
+需要桌面版 VS Code 1.106 或更新版本，以及一个已信任的本地文件夹；编辑器自行冷启动或独立模式还需要满足 `>=24.9.0` 的 Node。在仓库根目录先构建共享应用，再构建扩展：
 
 ```powershell
 pnpm.cmd install
@@ -24,20 +24,16 @@ pnpm.cmd run dev:vscode
 
 `DSH: 配置 API` 提供原生共享提供方配置、选择另一共享主目录，以及显式使用 `dsh.backend = isolated` 和 SecretStorage 独立密钥的选项。共享配置读取 DSH 的可配置提供方目录和模型列表，再输入 API 地址、密码保护的密钥及模型。首次配置在保存凭据前提供由提供方声明的模型；普通会话选择器仍要求已配置凭据。选择已声明模型，包括手填已有 ID，均保留其能力元数据。不会读回已有密钥，替换时留空保留原凭据。确认后通过后台设置和凭据服务写入，在替换密钥前检查设置修订号。保存不会测试 API 地址或发送模型请求。多步骤保存未完成时会明确提示恢复操作；请重新打开配置，不要假定所有写入均已回滚。重新连接后新会话使用所选默认模型，已有会话保留原模型。删除扩展密钥不会删除共享凭据，私有历史也不会自动合并。
 
-保存密钥后，官方 API-key 路由可以通过 `GET https://api.deepseek.com/models` 刷新默认模型目录。模型发现不发送推理请求，也不发送对话内容。列表获取失败时保留缓存或内置选项；自定义地址和已修改的模型目录继续使用配置中的模型。详见[提供方规则](../../packages/llm/llm-deepseek-api-key/README.zh.md)和[隐私说明](PRIVACY.zh.md)。
-
-临时的 `1017` 模型徽标只改变显示标签；官方 Flash 模型 ID 仍为 `deepseek-flash`。原生 API 配置面向模型提供方，不配置独立选择的 Search/Fetch API。这些工具在共享设置中被选择前保留出厂默认值；其地址和问题传输行为见[隐私说明](PRIVACY.zh.md#optional-deepseek-searchfetch)。
-
 <a id="windows-vsix"></a>
 ## Windows VSIX 预览
 
 面向社区用户的安装与数据处理说明位于[介绍页](MARKETPLACE.zh.md)和[隐私说明](PRIVACY.zh.md)。[发布清单](RELEASING.zh.md)将包校验与发布者注册、安装后的编辑器验收分开说明。
 
-构建共享应用后，运行 `pnpm.cmd run package:vscode`。本地产物为 `apps/vscode/lib/dsh-vscode-agent-0.0.2-rc.2-dsh-0.2.1-rc.5-win32-x64.vsix`；通过 VS Code 的 **扩展: 从 VSIX 安装** 命令安装。打包使用本地 npm tarball 和隔离的生产依赖安装，包含必需的 peer 和 Client 注入包。包内包含共享 Node Host、Web 组合及 Office 转换依赖，不包含 Desktop 的 Electron 外壳、Python/Office skills 载荷、Node 或 pnpm 分发。打包运行时清单记录生产依赖集合。客户端 JavaScript 不包含构建机器的调试路径注释，但保留许可证文本；Windows VSIX 不包含 source map、本机 pnpm 记录或 POSIX 启动脚本。仍需兼容的外部 Node。不执行 Marketplace 发布或签名。
+构建共享应用后，运行 `pnpm.cmd run package:vscode`。本地产物为 `apps/vscode/lib/dsh-vscode-agent-0.0.2-rc.3-dsh-0.2.2-rc.1-win32-x64.vsix`；通过 VS Code 的 **扩展: 从 VSIX 安装** 命令安装。打包使用本地 npm tarball 和隔离的生产依赖安装，包含必需的 peer 和 Client 注入包。包内包含共享 Node Host、Web 组合及 Office 转换依赖，不包含 Desktop 的 Electron 外壳、Python/Office skills 载荷、Node 或 pnpm 分发。打包运行时清单记录生产依赖集合。客户端 JavaScript 不包含构建机器的调试路径注释，但保留许可证文本；Windows VSIX 不包含 source map、本机 pnpm 记录或 POSIX 启动脚本。仍需兼容的外部 Node。不执行 Marketplace 发布或签名。
 
 打包的客户端资源与 DSH 包记录匹配版本。`runtime.json` 记录平台、架构、包版本和生产锁文件摘要。启动器拒绝版本或平台不匹配，打包元数据无效时不会回退到源码仓库。启动器在加载模块前规范化安装路径，使 Windows 盘符别名共享 DSH 的模块状态。`dsh.repositoryPath` 仅适用于源码开发。构建只替换自己生成的扩展暂存目录；重新构建前请停止开发窗口。
 
-产物冒烟测试将 VSIX 安装到仓库外的临时扩展目录并检查已安装文件：`node apps/vscode/scripts/test-extension.mjs "C:/path/to/Microsoft VS Code/Code.exe" --vsix apps/vscode/lib/dsh-vscode-agent-0.0.2-rc.2-dsh-0.2.1-rc.5-win32-x64.vsix --fresh-shared`。它在未注册 Desktop 的空测试主目录中启动默认共享后台，再检查重启、崩溃恢复和最终进程退出。它不会修改用户日常使用的 VS Code 安装。
+产物冒烟测试将 VSIX 安装到仓库外的临时扩展目录并检查已安装文件：`node apps/vscode/scripts/test-extension.mjs "C:/path/to/Microsoft VS Code/Code.exe" --vsix apps/vscode/lib/dsh-vscode-agent-0.0.2-rc.3-dsh-0.2.2-rc.1-win32-x64.vsix --fresh-shared`。它在未注册 Desktop 的空测试主目录中启动默认共享后台，再检查重启、崩溃恢复和最终进程退出。它不会修改用户日常使用的 VS Code 安装。
 
 <a id="editor-context"></a>
 ## 编辑器上下文
@@ -58,17 +54,19 @@ pnpm.cmd run dev:vscode
 
 `dsh.backend = isolated` 保留原有模式：每个规范化工作区在扩展全局存储中使用带单写入器锁的私有 `vscode` profile。两种模式都不会移动或删除历史。[共享后台库](../shared-host/README.zh.md)负责认证租约、版本检查、冷启动、崩溃恢复及 Desktop 独占更新。
 
-后台监听临时 IPv4 回环端口。共享模式通过认证控制 socket 传送原生启动数据；独立模式使用私有子进程 IPC。Extension Host 用启动 token 交换 HTTP-only cookie。限制路由的 Webview 适配器不接收 URL 或 cookie。Gateway 保留流分帧。HTTP 响应逐步读取；拒绝超过 8 MiB 的缓冲上传。
+后台监听临时 IPv4 回环端口。共享模式通过认证控制 socket 传送原生启动数据；独立模式使用私有子进程 IPC。Extension Host 用启动 token 交换 HTTP-only cookie。限制路由的 Webview 适配器不接收 URL 或 cookie。Gateway 保留流分帧。HTTP 响应逐步读取。仅原始附件路由接收至多 50 MiB 的按需分块上传，每块不超过 64 KiB；普通缓冲 HTTP 和 Gateway 帧保留 8 MiB 限制。
+
+文件读取至多跟随两次 `/api/file` 版本重定向，目标必须同源、文件 `path` 完全相同，且仅含一个非空 `v` 参数；其他重定向仍被拒绝。
 
 插件图事件使用 `eventsource` 库经同一带认证的 Fetch 桥接传输，仅允许 `/plugins/events`。同一事件源也为上游 HMR Fetch 流提供数据，保留流错误或 EOF 后的重连；关闭任一消费方时中止请求并取消待执行的重试。Fetch 适配器将缓冲的事件字节限制为 16 MiB。不可恢复的 HTTP 拒绝或缓冲溢出会明确使流失败，需要重新加载视图；普通 API 和文件请求保留既有传输方式。认证保留在 Extension Host。SSE 解析和重试语义由该库负责，扩展不维护独立事件解析器。
 
-静态资源限定于 `web/`、`resources/` 和 `carrier/`；工作区、Host 入口及打包运行时都不属于 Webview 资源根目录。CSP 拒绝未列出的来源、任意内联脚本、动态字符串编译（`eval` 和 `Function`）、外部连接/图片、基础 URL 更改、表单、frame 和 object。插件脚本和生成的 style 元素携带页面 nonce；blob worker 仍可使用。共享 Loader 只在求值时编译受信任的 Host 配置表达式，因此仅含字面值的 Client 启动不需要 `unsafe-eval`。共享布局与数学公式渲染仍通过 `style-src-attr 'unsafe-inline'` 使用内联样式属性；不带 nonce 的内联 style 元素会被阻止。这不是 XSS 安全保证，也不代表已完成 Marketplace 发行加固：已安装的 Cordis 插件属于受信任代码，启用前必须审查。
+静态资源包括 `web/`、`resources/`、`carrier/`，以及视图专属目录中通过精确的 `./assets/*` 导出声明的公共 Client 图片副本。资源路径会规范化，资源根目录下的链接会被拒绝。单个图片最多 8 MiB；每个视图最多保留 64 MiB、4,096 个按内容寻址的副本，关闭时等待写入结清再删除。工作区与运行时目录仍不属于 Webview 资源根目录。CSP 拒绝未列出的来源、任意内联脚本、动态字符串编译（`eval` 和 `Function`）、外部连接/图片、基础 URL 更改、表单、frame 和 object。插件脚本和生成的 style 元素携带页面 nonce；blob worker 仍可使用。共享 Loader 只在求值时编译受信任的 Host 配置表达式，因此仅含字面值的 Client 启动不需要 `unsafe-eval`。共享布局与数学公式渲染仍通过 `style-src-attr 'unsafe-inline'` 使用内联样式属性；不带 nonce 的内联 style 元素会被阻止。这不是 XSS 安全保证，也不代表已完成 Marketplace 发行加固：已安装的 Cordis 插件属于受信任代码，启用前必须审查。
 
 manifest（元数据清单）在受限模式中禁用 DSH。启动过程在异步读取工作区、凭据和安装信息后再次检查信任。授予信任后扩展可用；撤销信任会重启 Extension Host，释放所属运行时，并使 DSH 保持禁用。原生操作在接纳页面消息前也检查信任。真实编辑器信任检查使用独立观察扩展，不使用扩展测试生命周期，使 VS Code 能执行正常的宿主重启。
 
 ## 验证
 
-编辑器默认打开会话列表，会话中的回退按钮返回列表而不停止任务。捕获选区后焦点回到输入框；带额外修饰键的 Enter 及输入法组合保留草稿，Shift+Enter 插入换行。宿主样式表将背景、文字、边框和字体 token 映射到 VS Code，支持亮色/暗色及两种高对比度主题，并遵循减少动态效果设置。无密钥浏览器检查覆盖 320/420 px 布局、权限菜单关闭、不可变上下文回放，以及键盘操作进程分组中的 45 个录制工具结果。离线提示提供本地化重连及配置操作，不重发输入。页面错误诊断仅携带失败标记，不携带原始异常文本。
+编辑器默认打开会话列表，会话中的回退按钮返回列表而不停止任务。捕获选区后焦点回到输入框；带额外修饰键的 Enter 及输入法组合保留草稿，Shift+Enter 插入换行。宿主样式表将背景、文字、边框和字体 token 映射到 VS Code，支持亮色/暗色及两种高对比度主题，并遵循减少动态效果设置。无密钥浏览器检查覆盖 320/420 px 布局、权限菜单关闭、不可变上下文回放，以及键盘操作进程分组中的 50 个录制工具结果。离线提示提供本地化重连及配置操作，不重发输入。页面错误诊断仅携带失败标记，不携带原始异常文本。
 
 以下定向测试不需要模型提供方凭据：
 
@@ -97,7 +95,7 @@ node apps/vscode/scripts/test-extension.mjs "C:/path/to/Microsoft VS Code/Code.e
 
 活动 Auto 移除测试会等待 Host 确认 Agent 已挂载、空闲且使用 Auto 权限；历史记录恢复后显示权限标签不等于就绪。拒绝写入探针显式申请 `workspace-write` 提权，因为 Read Only 下的普通写入可能直接失败而不请求审批。测试会等待审批记录写入会话文件后再检查。失败诊断只包含已持久化的生命周期计数和可用性标志，不包含对话内容或工具参数；后台仍运行时，文件计数可能落后于已显示的审批卡。
 
-另有两项真实模型场景在临时共享 profile 验证限时反问和提醒：`--compat-case timed-question` 启用限时反问，让未回答的问题超时后继续工作，再提交晚到的回答，验证只持久化一次回复且不改写已完成的工具结果。`--compat-case reminder` 使用标准 Schedule 工具，要求显示提醒卡并实际触发后续轮次，检查重启不重复投递。两者均接受 `--vsix --fresh-shared`。最后一个原生租约释放后停止执行提醒；这些检查不验证无人值守服务或任务管理界面。
+另有两项真实模型场景在临时 alpha profile 验证限时反问和提醒：`--compat-case timed-question` 启用限时反问，让未回答的问题超时后继续工作，再提交晚到的回答，验证只持久化一次回复且不改写已完成的工具结果。`--compat-case reminder` 使用标准 Schedule 工具，要求显示提醒卡并实际触发后续轮次，检查重启不重复投递。两者均接受 `--vsix --fresh-shared`。最后一个原生租约释放后停止执行提醒；这些检查不验证无人值守服务或任务管理界面。
 
 在扩展宿主冒烟测试中追加 `--ux`，可在真实 Webview 中检查原生键盘路由、输入法 Enter、多行草稿、会话列表、文件菜单点击命中及捕获焦点。此无密钥选项接受 `--vsix`，但不能与模型或故障选项组合。
 

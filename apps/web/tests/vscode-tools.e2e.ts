@@ -39,7 +39,7 @@ it('keeps grouped tool results accessible at editor sidebar widths', async () =>
         await page.setViewportSize({ width, height: 900 })
         await expandOwningTurnProcess(page, tool)
         expect(await tool.isVisible()).toBe(true)
-        expect(await root.locator('[data-chat-call-id] [data-tool]').count()).toBe(45)
+        expect(await root.locator('[data-chat-call-id] [data-tool]').count()).toBe(50)
         await tool.getByRole('button', { expanded: false }).first().click()
         expect(await tool.getByRole('button', { name: 'Inspect', exact: true }).isVisible()).toBe(true)
         expect(await tool.getByRole('listitem').count()).toBeGreaterThan(0)

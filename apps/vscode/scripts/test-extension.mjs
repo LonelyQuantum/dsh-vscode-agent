@@ -112,7 +112,8 @@ try {
   if (ui) environment.DSH_VSCODE_TEST_UI = root
   if (values.onboarding) {
     const { startMockLlmServer } = await import('../../../packages/test-support/llm-mock-server/lib/index.js')
-    mockProvider = await startMockLlmServer({ sequence: ['success'], repeatLast: true, successText: 'NATIVE_ONBOARDING_DONE' })
+    mockProvider = await startMockLlmServer({ sequence: ['success'], repeatLast: true,
+      successText: 'NATIVE_ONBOARDING_DONE\n\n[Download fixture](./menu-download.txt)' })
     environment.DSH_VSCODE_TEST_ONBOARDING = '1'
   }
   if (values['shared-home']) environment.DSH_VSCODE_TEST_SHARED = '1'
@@ -178,7 +179,7 @@ try {
           if (message.id !== id) return
           clearTimeout(timer)
           cdp.off('Target.receivedMessageFromTarget', done)
-          if (message.error) reject(new Error('VS Code test target refused a CDP command'))
+          if (message.error) reject(new Error(`VS Code test target refused ${method} (${message.error.code}): ${message.error.message}`))
           else resolve(message.result)
         }
         const timer = setTimeout(() => { cdp.off('Target.receivedMessageFromTarget', done); reject(new Error('Webview test command timed out')) }, 15_000)
@@ -204,6 +205,10 @@ try {
           provider: mockProvider, home: environment.DSH_HOME })
         const { runDraftReturnCheck } = await import('./test-draft-return.mjs')
         await runDraftReturnCheck({ evaluate, request, waitFor })
+          if (values.vsix) {
+            const { runPackageTransportCheck } = await import('./test-package-transport.mjs')
+            await runPackageTransportCheck({ evaluate, extensionPath })
+          }
       } else if (values.security) {
         const { runSecurityCheck } = await import('./test-security.mjs')
         await runSecurityCheck({ evaluate, waitFor })

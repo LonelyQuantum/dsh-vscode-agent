@@ -16,6 +16,8 @@ export interface SharedApplication {
   shutdown(): Promise<void>
   inspectQuit(): Promise<{ activeTasks: boolean; scheduledTasks: boolean }>
   updateTasks(action: 'inspect' | 'lock' | 'unlock'): Promise<boolean>
+  /** Optional native Desktop file authorization; reads have a product-owned deadline. */
+  resolveDragResource?(address: string): Promise<unknown>
 }
 
 /** Backend lease owner's immutable inputs. */
@@ -23,10 +25,10 @@ export interface ServeSharedHost {
   home: string
   version: string
   /** Boot must use the normal dsh profile runner. */
-  start(publishPlatform: (session: unknown) => void): Promise<SharedApplication>
+  start(publishPlatform: (session: unknown) => void, publishOperation: (record: unknown) => void): Promise<SharedApplication>
 }
 
-const actions = new Set<ControlAction>(['read-boot', 'inspect-quit', 'inspect-update', 'lock-update', 'unlock-update', 'release', 'release-exclusive'])
+const actions = new Set<ControlAction>(['read-boot', 'inspect-quit', 'inspect-update', 'lock-update', 'unlock-update', 'release', 'release-exclusive', 'resolve-file-drag'])
 
 /**
  * Own one Harness home until its last native lease is released and the application stops.
@@ -60,6 +62,13 @@ export async function serveSharedHost(options: ServeSharedHost): Promise<void> {
     const publishPlatform = (session: unknown): void => {
       platformSession = session
       for (const [socket, role] of clients) if (role === 'desktop' && readyClients.has(socket)) send(socket, { type: 'platform-session', session })
+    }
+    const publishOperation = (operation: unknown): void => {
+      for (const [socket, role] of clients) {
+        if (role !== 'desktop' || !readyClients.has(socket)) continue
+        if (socket.bufferedAmount > MAX_CONTROL_BYTES) { socket.terminate(); continue }
+        send(socket, { type: 'plugin-operation', record: operation })
+      }
     }
     const stop = (): Promise<void> => shuttingDown ??= (async () => {
       const running = await application?.catch(() => undefined)
@@ -139,6 +148,11 @@ export async function serveSharedHost(options: ServeSharedHost): Promise<void> {
           if (role !== 'desktop') throw new Error('Only Desktop may control backend updates')
           let result: unknown
           switch (action) {
+            case 'resolve-file-drag':
+              if (typeof message.address !== 'string' || message.address.length > 8192
+                || running.resolveDragResource === undefined) throw new Error('File drag unavailable')
+              result = await running.resolveDragResource(message.address)
+              break
             case 'inspect-quit':
               result = clients.size > 1 ? { activeTasks: false, scheduledTasks: false } : await running.inspectQuit()
               break
@@ -173,7 +187,7 @@ export async function serveSharedHost(options: ServeSharedHost): Promise<void> {
       })
       const address = server.address()
       if (!address || typeof address === 'string') throw new Error('Shared backend listener has no port')
-      application = options.start(publishPlatform)
+      application = options.start(publishPlatform, publishOperation)
       void application.catch(() => { void stop().then(finish, finish) })
       await writeRecord(join(directory, 'endpoint.json'), { protocol: SHARED_PROTOCOL, version: options.version,
         pid: process.pid, port: address.port, token })

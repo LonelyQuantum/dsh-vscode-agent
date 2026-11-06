@@ -24,7 +24,7 @@ it('replays the exact immutable editor snapshot admitted to the model and Sessio
     await writeFile(overlay, bundle + '\n- id: agent-default-model\n  config:\n    provider: deepseek-official\n    model: deepseek-flash\n')
     const scaffold = await launchWebScaffold({ extraOverlayPath: overlay,
       ...(mode === 'record' ? {} : { replayFixture: fixture, replayProviders: [{ id: 'deepseek-official', name: 'DeepSeek',
-        models: [{ id: 'deepseek-flash', name: 'DeepSeek-V4.1-Flash', contextWindow: 1_000_000,
+        models: [{ id: 'deepseek-flash', name: 'DeepSeek Flash', contextWindow: 1_000_000,
           defaultMaxTokens: 256_000, reasoningEfforts: ['off', 'low', 'high', 'max'], defaultReasoningEffort: 'high',
           systemPromptUpdate: 'in-history' }] }] }),
     })
@@ -62,7 +62,6 @@ it('replays the exact immutable editor snapshot admitted to the model and Sessio
         const root = page.locator('[data-vscode-conversation]')
         const input = root.locator('[data-composer-input][contenteditable="true"]').first()
         await input.waitFor()
-        await root.getByText('1017', { exact: true }).waitFor()
         await root.getByRole('navigation', { name: 'All conversations' }).waitFor()
         await root.getByRole('button', { name: 'Attach selection', exact: true }).click()
         await input.locator('[data-composer-chip="editor-context"]').waitFor()

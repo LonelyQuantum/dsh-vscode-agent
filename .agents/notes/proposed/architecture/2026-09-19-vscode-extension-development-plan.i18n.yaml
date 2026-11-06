@@ -6,38 +6,47 @@
   en: 5690f1c03cfe99b0
   zh: 89ab22f9ae2ac04c
 /agent-note-build-a-codex-style-vs-code-extension-on-the-shared-dsh-application/problem:
-  en: d83ed344c2a2dc82
-  zh: b35581af04fd400c
+  en: dd11f710e2f2aade
+  zh: dc56afaecab10fea
 /agent-note-build-a-codex-style-vs-code-extension-on-the-shared-dsh-application/proposal:
   en: 33191d31d88d1c1f
   zh: cf28ca6087d47f14
+/agent-note-build-a-codex-style-vs-code-extension-on-the-shared-dsh-application/proposal/release-check-and-next-adaptation-2026-11-06:
+  en: 4dd5300a368264fe
+  zh: 8268d00baf0ee201
+/agent-note-build-a-codex-style-vs-code-extension-on-the-shared-dsh-application/proposal/current-release-adaptation-2026-11-04:
+  en: b085517c0f62977d
+  zh: 3f5492ae32703847
+/agent-note-build-a-codex-style-vs-code-extension-on-the-shared-dsh-application/proposal/previous-release-adaptation-2026-10-31:
+  en: 126280733776a554
+  zh: 73106806b1c2c892
 /agent-note-build-a-codex-style-vs-code-extension-on-the-shared-dsh-application/proposal/long-lived-development-branches-2026-10-10:
-  en: 086201bc029d3439
-  zh: 15c4ffbc5b49803c
-/agent-note-build-a-codex-style-vs-code-extension-on-the-shared-dsh-application/proposal/rc5-adaptation-2026-10-31:
-  en: e6b21d8a1352656d
-  zh: 1adf02cfe350ea9f
-/agent-note-build-a-codex-style-vs-code-extension-on-the-shared-dsh-application/proposal/alpha2-reference-2026-11-01:
-  en: f945c8f8270bbe90
-  zh: 125794f986445516
-/agent-note-build-a-codex-style-vs-code-extension-on-the-shared-dsh-application/proposal/rc3-adaptation-2026-10-24:
-  en: 520aac0c61e89ea8
-  zh: ca37bdfbea60f8bc
-/agent-note-build-a-codex-style-vs-code-extension-on-the-shared-dsh-application/proposal/alpha5-and-rc2-adaptation-2026-10-18:
-  en: 1bdf9e70056611e5
-  zh: d2265a03f0490ddd
+  en: 7513f33ba4460421
+  zh: 508dcefeed0aa1c4
+/agent-note-build-a-codex-style-vs-code-extension-on-the-shared-dsh-application/proposal/release-adaptation-2026-10-17:
+  en: c265980f903852b3
+  zh: 97693d7849ac4aa2
+/agent-note-build-a-codex-style-vs-code-extension-on-the-shared-dsh-application/proposal/alpha3-adaptation-2026-10-15:
+  en: 8e4e27d545180583
+  zh: 0192550918a5787f
 /agent-note-build-a-codex-style-vs-code-extension-on-the-shared-dsh-application/proposal/release-based-adaptation-2026-10-10:
-  en: 35d67c19a4b9e9f5
-  zh: 527c90a34a20323c
+  en: ba9d0077d197e6b1
+  zh: cf61a0925dedbc8b
 /agent-note-build-a-codex-style-vs-code-extension-on-the-shared-dsh-application/proposal/rc-integration-progress-2026-10-11:
-  en: 0c4aed18c5a87b61
-  zh: 2b445ed2b2493b8f
+  en: 57fc3571d8aa39a4
+  zh: df17f78c867b2e9a
 /agent-note-build-a-codex-style-vs-code-extension-on-the-shared-dsh-application/proposal/publisher-identity-artifact-2026-10-11:
   en: 4bf391bdc3af6508
   zh: e5769acfdcef62a8
+/agent-note-build-a-codex-style-vs-code-extension-on-the-shared-dsh-application/proposal/alpha-integration-progress-2026-10-11:
+  en: 84a3e12ca1c7cd70
+  zh: 18ed19e45d4650e1
+/agent-note-build-a-codex-style-vs-code-extension-on-the-shared-dsh-application/proposal/alpha-preview-qualification-2026-10-13:
+  en: d5ec8ccbc858d736
+  zh: 21761d335fb43e61
 /agent-note-build-a-codex-style-vs-code-extension-on-the-shared-dsh-application/proposal/view-startup-qualification-2026-10-13:
-  en: 3e59d14224d64ae4
-  zh: 70d7097d6a9138e8
+  en: 28b6588e0aadfd35
+  zh: 2955d3c1426dec8e
 /agent-note-build-a-codex-style-vs-code-extension-on-the-shared-dsh-application/proposal/next-development-sequence-2026-10-01:
   en: ab8c5aa8a23d7d66
   zh: 1c13d36ed336baad

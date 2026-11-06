@@ -2,6 +2,7 @@
 import { acquireSharedHost, type SharedLaunch, type SharedHostClient } from '@deepseek-ai/dsh-shared-host/client'
 import type { PlatformSession } from '@deepseek-ai/dsh-deepseek-account'
 import { isDesktopHostEvent, type DesktopHostReady, type DesktopQuitInspection } from './host-process.ts'
+import { parsePluginOperationRecord, type PluginOperationRecord } from '@deepseek-ai/dsh-plugin-manager/diagnostic'
 
 /** Desktop supplies its runtime and optional Office payload when it starts the shared profile. */
 export interface SharedDesktopOptions {
@@ -14,6 +15,7 @@ export interface SharedDesktopOptions {
   prepare(): Promise<void>
   failure(error: Error): void
   platformSession(session: PlatformSession | null): void
+  pluginOperation?(record: PluginOperationRecord): void
 }
 
 /** Releasing the Desktop lease preserves backend work while VS Code is attached. */
@@ -37,6 +39,11 @@ export class SharedDesktopHost {
           options.failure(new Error('Shared backend sent an invalid platform session')); return
         }
         if (!this.closed) options.platformSession(event.session)
+      }, pluginOperation: (record) => {
+        const parsed = parsePluginOperationRecord(record)
+        if (this.closed || parsed === undefined) return
+        try { options.pluginOperation?.(parsed) }
+        catch (_error) { console.error('Desktop operation journal rejected a diagnostic record') }
       } })
     const client = await this.pending
     this.client = client
@@ -61,6 +68,21 @@ export class SharedDesktopHost {
     if (typeof result !== 'object' || result === null || !('activeTasks' in result) || typeof result.activeTasks !== 'boolean'
       || !('scheduledTasks' in result) || typeof result.scheduledTasks !== 'boolean') throw new Error('Invalid shared backend quit response')
     return { activeTasks: result.activeTasks, scheduledTasks: result.scheduledTasks }
+  }
+
+  /** Authorize one native drag. @param address Session resource. @param signal Caller cancellation. @returns Authorized local resource. */
+  async resolveDragResource(address: string, signal?: AbortSignal): Promise<{ path: string; sha256: string; size: number } | null> {
+    signal?.throwIfAborted()
+    if (!this.client) throw new Error('Shared backend is unavailable')
+    const result = await this.client.control('resolve-file-drag', address)
+    signal?.throwIfAborted()
+    if (result === null) return null
+    if (typeof result !== 'object' || !('path' in result) || typeof result.path !== 'string'
+      || !('sha256' in result) || typeof result.sha256 !== 'string' || !/^[a-f0-9]{64}$/.test(result.sha256)
+      || !('size' in result) || typeof result.size !== 'number' || !Number.isSafeInteger(result.size) || result.size < 0) {
+      throw new Error('Invalid file drag resource')
+    }
+    return { path: result.path, sha256: result.sha256, size: result.size }
   }
 
   /** Release the Desktop lease. @param exclusive Require sole ownership for installation. @returns Socket and pending-start cleanup. */

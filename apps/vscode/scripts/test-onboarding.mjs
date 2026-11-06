@@ -1,6 +1,6 @@
 /** Fake credentials enter only native password controls; model requests use a loopback fixture. */
 import { strict as assert } from 'node:assert'
-import { glob, readFile, writeFile } from 'node:fs/promises'
+import { glob, mkdir, readFile, readdir, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 
 /**
@@ -9,6 +9,8 @@ import { join } from 'node:path'
  * @returns Completion after native setup, durable transcript and key rotation agree.
  */
 export async function runOnboardingCheck({ browser, root, evaluate, request, waitFor, readIfPresent, endpoint, provider, home }) {
+  const downloadBytes = Buffer.from('Original file bytes\r\n\u6587\u4ef6\u4e0b\u8f7d\u9a8c\u6536\n', 'utf8')
+  await writeFile(join(root, 'workspace/menu-download.txt'), downloadBytes, { flag: 'wx' })
   const page = await waitFor(() => browser.contexts()[0].pages().find(page => page.url().includes('workbench')))
   const widget = page.locator('.quick-input-widget:visible')
   const pick = async (title, label) => {
@@ -79,6 +81,7 @@ export async function runOnboardingCheck({ browser, root, evaluate, request, wai
   await send('Native onboarding first turn')
   assert.equal(provider.requests.at(-1)?.body?.model, 'deepseek-flash')
   assert.equal(provider.requests.at(-1)?.headers['x-api-key'], key)
+  await checkFileDownload({ browser, root, evaluate, request, waitFor }, downloadBytes)
   await configure('fixture-only-editor-rotated-key', true)
   await send('Native onboarding rotated turn')
   assert.equal(provider.requests.at(-1)?.body?.model, 'deepseek-flash')
@@ -93,4 +96,56 @@ export async function runOnboardingCheck({ browser, root, evaluate, request, wai
   }
   assert.equal(submitted, 2)
   console.log('VSCODE_NATIVE_SHARED_ONBOARDING_OK')
+}
+
+/** Check the actual file-menu download into this isolated editor's temporary directory. */
+async function checkFileDownload({ browser, root, evaluate, request, waitFor }, expected) {
+  const directory = join(root, 'downloads')
+  await mkdir(directory)
+  const cdp = await browser.newBrowserCDPSession()
+  let configured = false
+  let phase = 'configure temporary download directory'
+  try {
+    // Electron's Webview context is the default, not an addressable Browser context.
+    // This connection belongs solely to the test-owned editor process.
+    await cdp.send('Browser.setDownloadBehavior', { behavior: 'allow', downloadPath: directory })
+    configured = true
+    const point = selector => evaluate(`const item = ${selector};
+      if (!item || item.disabled || item.getAttribute('aria-disabled') === 'true') return null;
+      item.scrollIntoView({ block: 'nearest' });
+      const box = item.getBoundingClientRect();
+      const x = box.x + box.width / 2, y = box.y + box.height / 2;
+      if (!item.contains(doc.elementFromPoint(x, y))) return null;
+      const offset = doc === document ? undefined : doc.defaultView.frameElement?.getBoundingClientRect();
+      return { x: x + (offset?.x ?? 0), y: y + (offset?.y ?? 0) }`)
+    const click = async (location, button) => {
+      await request('Input.dispatchMouseEvent', { type: 'mousePressed', button, clickCount: 1, ...location })
+      await request('Input.dispatchMouseEvent', { type: 'mouseReleased', button, clickCount: 1, ...location })
+    }
+    phase = 'open the file context menu'
+    await click(await waitFor(() => point('[...root.querySelectorAll("button")].find(item => item.textContent.trim() === "Download fixture")')), 'right')
+    await waitFor(() => point('[...doc.querySelectorAll("[role=menuitem]")].find(item => item.textContent.trim() === "Download")'))
+    phase = 'dismiss the context menu with Escape'
+    await request('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 })
+    await request('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 })
+    await waitFor(() => evaluate('return !doc.querySelector("[role=menu]")'))
+    phase = 'reopen the file context menu'
+    await click(await waitFor(() => point('[...root.querySelectorAll("button")].find(item => item.textContent.trim() === "Download fixture")')), 'right')
+    phase = 'select the Download menu item'
+    await click(await waitFor(() => point('[...doc.querySelectorAll("[role=menuitem]")].find(item => item.textContent.trim() === "Download")')), 'left')
+    phase = 'verify the completed file on disk'
+    const downloaded = await waitFor(async () => {
+      try { return await readFile(join(directory, 'menu-download.txt')) }
+      catch (error) { if (error.code !== 'ENOENT') throw error }
+    })
+    assert.deepEqual(downloaded, expected)
+    assert.deepEqual(await readdir(directory), ['menu-download.txt'], 'One action must finish one file without partial downloads')
+    console.log('VSCODE_FILE_MENU_DOWNLOAD_OK')
+  } catch (error) {
+    throw new Error(`File-menu download check failed: ${phase}`, { cause: error })
+  } finally {
+    // The outer harness awaits editor shutdown before removing any incomplete downloads.
+    try { if (configured) await cdp.send('Browser.setDownloadBehavior', { behavior: 'deny' }) }
+    finally { await cdp.detach() }
+  }
 }

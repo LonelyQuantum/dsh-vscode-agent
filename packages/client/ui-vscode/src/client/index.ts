@@ -1,9 +1,10 @@
-/** VS Code-only root composition; upstream plugins retain all Session and Conversation behavior. */
+/** VS Code-only shell content; upstream plugins retain all Session and Conversation behavior. */
 import type { Context } from '@deepseek-ai/cordis'
 import { createElement } from 'react'
 import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
 import type {} from '@deepseek-ai/dsh-client-modules/client'
 import type {} from '@deepseek-ai/dsh-client-ui-renderer/client'
+import type {} from '@deepseek-ai/dsh-client-ui-layout/client'
 import type {} from '@deepseek-ai/dsh-client-locale/client'
 import type {} from '@deepseek-ai/dsh-client-ui-session/client'
 import type {} from '@deepseek-ai/dsh-client-ui-workspace/client'
@@ -97,7 +98,11 @@ export function apply(ctx: Context): void {
     retry: () => { if (boot.getSnapshot().state === 'error') { started = false; initialize() } },
     ready: () => { editor.ready() },
   })
-  ctx.effect(() => ctx.slots.register({ name: 'root', priority: -100, locale: 'vscode',
+  // Root already presents release changes without interrupting the editor draft.
+  ctx.slots.inject('shell.overlay', () => ctx.slots.register({
+    name: 'shell.overlay', id: 'host-release-change', priority: -100,
+  }, () => null))
+  ctx.slots.inject('shell.content', () => ctx.slots.register({ name: 'shell.content', priority: -100, locale: 'vscode',
     inject: (): RootInjected => ({ reload: () => { editor.reload() }, dismiss: () => { ctx.modules.entries.dismissRelease() },
       hooks: { releaseChange: ctx.modules.entries.releaseChange } }),
     children: { 'vscode.conversation': { kind: 'single', scope: 'session-maybe' } },

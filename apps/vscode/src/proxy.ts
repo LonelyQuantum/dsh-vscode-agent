@@ -1,6 +1,7 @@
 /** Authenticated, route-limited byte transport between one Webview and its owned DSH Host. */
 import WebSocket from 'ws'
 import { randomUUID } from 'node:crypto'
+import { UploadBody, UPLOAD_PATH } from './upload.ts'
 
 /** Native configuration calls never forward their replies or secret inputs to the Webview. */
 export type NativeMethod = 'settings/describe' | 'settings/mutate' | 'credentials/describe' | 'credentials/set'
@@ -14,10 +15,10 @@ export class NativeRequestError extends Error {
 
 /** Shared envelope marker prevents accidental handling of unrelated editor messages. */
 export const CHANNEL = 'dsh-vscode'
-/** Development upload limit; larger attachments fail explicitly before forwarding. */
+/** Ordinary buffered HTTP and Gateway frame bound. */
 export const MAX_BODY_BYTES = 8 * 1024 * 1024
 type Send = (message: object) => PromiseLike<boolean>
-interface Transfer { controller: AbortController; reader?: ReadableStreamDefaultReader<Uint8Array>; reading: boolean }
+interface Transfer { controller: AbortController; reader?: ReadableStreamDefaultReader<Uint8Array>; reading: boolean; upload?: UploadBody }
 
 /**
  * Validate a path without allowing an arbitrary authority or traversal.
@@ -30,6 +31,24 @@ export function admittedPath(path: string): string {
   if (decoded.split('/').some(part => part === '.' || part === '..') || decoded.includes('\\')) throw new Error('Invalid DSH path')
   if (!(path.startsWith('/api/') || path.startsWith('/plugins/'))) throw new Error('Unsupported DSH route')
   return path
+}
+
+/**
+ * Admit only the file route's canonical version redirect, without changing its authority or file.
+ * @param current Current authenticated request URL.
+ * @param location Server Location header.
+ * @returns Same-file version URL; all other redirects fail closed.
+ */
+export function fileRevisionRedirect(current: URL, location: string | null): URL {
+  if (current.pathname !== '/api/file' || location === null) throw new Error('Redirect refused')
+  const next = new URL(location, current)
+  const path = current.searchParams.get('path')
+  if (next.origin !== current.origin || next.pathname !== current.pathname || next.username || next.password || next.hash
+    || !path || current.searchParams.getAll('path').length !== 1
+    || next.searchParams.getAll('path').length !== 1 || next.searchParams.get('path') !== path
+    || next.searchParams.getAll('v').length !== 1 || !next.searchParams.get('v')
+    || [...next.searchParams.keys()].some(key => key !== 'path' && key !== 'v')) throw new Error('Redirect refused')
+  return next
 }
 
 /** One panel's proxy. Closing a panel releases its requests but not the shared runtime. */
@@ -158,6 +177,9 @@ export class HostProxy {
         const method = message.method
         if (typeof method !== 'string' || !['GET', 'HEAD', 'POST', 'PUT', 'DELETE'].includes(method)) throw new Error('Invalid method')
         if (path.startsWith('/plugins/') && method !== 'GET') throw new Error('Read-only assets')
+        if (this.transfers.has(id)) throw new Error('Duplicate request')
+        const streaming = message.upload === true
+        if (streaming && (method !== 'POST' || path.split('?')[0] !== UPLOAD_PATH || message.body !== undefined)) throw new Error('Invalid upload route')
         if (message.body !== undefined && (typeof message.body !== 'string' || message.body.length > Math.ceil(MAX_BODY_BYTES / 3) * 4)) {
           throw new Error('Upload too large')
         }
@@ -165,13 +187,21 @@ export class HostProxy {
         if (typeof message.contentType === 'string') headers.set('content-type', message.contentType)
         const controller = new AbortController()
         const transfer: Transfer = { controller, reading: false }
+        if (streaming) transfer.upload = new UploadBody(() => this.reply(id, 'upload-pull'), controller.signal)
         this.transfers.set(id, transfer)
         try {
-          const response = await fetch(new URL(path, this.origin), {
-            method, headers, redirect: 'manual', signal: controller.signal,
-            ...(typeof message.body === 'string' ? { body: Buffer.from(message.body, 'base64') } : {}),
-          })
-          if (response.status >= 300 && response.status < 400) throw new Error('Redirects are not forwarded')
+          let url = new URL(path, this.origin)
+          const options = { method, headers, redirect: 'manual' as const, signal: controller.signal,
+            ...(transfer.upload ? { body: transfer.upload.stream, duplex: 'half' as const }
+              : typeof message.body === 'string' ? { body: Buffer.from(message.body, 'base64') } : {}),
+          }
+          let response = await fetch(url, options)
+          for (let hops = 0; response.status >= 300 && response.status < 400; hops++) {
+            await response.body?.cancel()
+            if (hops >= 2 || method !== 'GET' && method !== 'HEAD') throw new Error('Redirect refused')
+            url = fileRevisionRedirect(url, response.headers.get('location'))
+            response = await fetch(url, options)
+          }
           if (response.body) transfer.reader = response.body.getReader()
           const outgoing: Record<string, string> = {}
           for (const key of ['content-type', 'content-disposition']) {
@@ -181,6 +211,13 @@ export class HostProxy {
           await this.reply(id, 'headers', { status: response.status, headers: outgoing, body: transfer.reader !== undefined })
           if (!transfer.reader) this.transfers.delete(id)
         } catch (error) { this.transfers.delete(id); controller.abort(); throw error }
+        return
+      }
+      case 'upload-chunk': {
+        const transfer = this.transfers.get(id)
+        if (!transfer?.upload) throw new Error('Upload unavailable')
+        try { transfer.upload.accept(message.data) }
+        catch (error) { this.transfers.delete(id); transfer.controller.abort(); throw error }
         return
       }
       case 'pull': {

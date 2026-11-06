@@ -5,6 +5,7 @@ import { dirname, join } from 'node:path'
 import * as yaml from 'js-yaml'
 import { compressZstdFrame, generationLogPath, readSessionLog } from '../lib/session-log.mjs'
 import { autoRemovalReady, compatibilityEvents } from './compatibility-state.mjs'
+import { assertReminderDelivery } from './schedule-delivery.mjs'
 
 /**
  * Exercise one compatibility path through the real Webview and its test-owned runtime.
@@ -114,13 +115,15 @@ export async function runCompatibilityCheck({ root, workspace, evaluate, request
       const before = await stat(source, { bigint: true })
       await restart()
       phase = 'list V3 without publishing V4'
-      assert.ok((await rpc('session/list', { _request: {} })).items.some(row => row.sessionId === id))
+      const cold = (await rpc('session/list', { _request: {} })).items.find(row => row.sessionId === id)
+      assert.equal(cold?.agentAvailable, false)
+      assert.equal(cold?.formatStatus, 'migration-required')
       assert.deepEqual(await readdir(dirname(source)), ['session.v3.jsonl.zstd'])
       phase = 'activate historical Session through the bridge'
-      const { workspace: current } = await rpc('workspace/create', { request: { path: workspace } })
-      await rpc('session/create', { request: { sessionId: id, workspaceId: current.workspaceId } })
-      await waitFor(() => evaluate('return [...root.querySelectorAll("nav button")].some(button => button.textContent === "V3 migration qualification")'))
-      await click('V3 migration qualification')
+      const catalog = await rpc('session/modelCatalog', {})
+      await rpc('session/selectModel', { request: { sessionId: id, ...catalog.default } })
+      await waitFor(() => evaluate(`const row = [...root.querySelectorAll('nav button[data-session-id]')]
+        .find(button => button.dataset.sessionId === ${JSON.stringify(id)}); row?.click(); return !!row`))
       await waitFor(() => evaluate('return root.innerText.includes("LEGACY_CONTEXT_42")'))
       phase = 'continue migrated history with the real model'
       await send('What exact project code did I ask you to remember? Reply with that code followed by MIGRATION_DONE. Do not call tools.')
@@ -166,6 +169,9 @@ export async function runCompatibilityCheck({ root, workspace, evaluate, request
       await waitFor(() => readIfPresent(join(root, 'crashed')))
       await restart(expectedSession)
       assert.equal(await evaluate('return doc.defaultView.__DSH_VSCODE__.lastSession()'), expectedSession, 'The reviewed Session must reopen from the list after restart')
+      phase = 'explicitly activate the restored Session before live reviewer removal'
+      const catalog = await rpc('session/modelCatalog', {})
+      await rpc('session/selectModel', { request: { sessionId: expectedSession, ...catalog.default } })
       await waitFor(() => evaluate(`return root.querySelector('[aria-label^="Access mode"]')?.getAttribute('aria-label').includes('Auto review')`))
       phase = 'preserve Auto review during a graceful runtime restart'
       await restart(expectedSession)
@@ -240,7 +246,12 @@ export async function runCompatibilityCheck({ root, workspace, evaluate, request
         && event.data.source.kind === 'user-question-reply').length, 1)
     } else if (selected === 'reminder') {
       phase = 'create a reminder through the standard alpha Schedule tools'
-      await send('Call schedule_create exactly once with {"title":"Editor reminder","after_seconds":5,"prompt":"Reply exactly REMINDER_DELIVERED. Do not call any tools."}. After successful creation reply only REMINDER_CREATED. Do not repeat the reminder instructions or claim it has run; its due follow-up will arrive as new user input. Do not call any other tool.')
+      const sessionId = await evaluate('return doc.defaultView.__DSH_VSCODE__.lastSession()')
+      // Arm delivery after creation and card rendering, independent of real-provider latency.
+      const startsAt = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}Z$/, 'Z')
+      const reminder = { title: 'Editor reminder', rrule: `DTSTART:${startsAt}\nRRULE:FREQ=DAILY;COUNT=1`,
+        target: 'this_session', prompt: 'Reply exactly REMINDER_DELIVERED. Do not call any tools.' }
+      await send(`Call schedule_create exactly once with ${JSON.stringify(reminder)}. After successful creation reply only REMINDER_CREATED. Do not repeat the reminder instructions or claim it has run; its due follow-up will arrive as new user input. Do not call any other tool.`)
       await completed('REMINDER_CREATED')
       const createdEvents = await currentEvents()
       const calls = createdEvents.filter(event => event.type === 'tool/call' && event.data.name === 'schedule_create')
@@ -249,6 +260,10 @@ export async function runCompatibilityCheck({ root, workspace, evaluate, request
       assert.ok(result && result.data.error === undefined, 'Reminder creation did not settle successfully')
       const record = JSON.parse(result.data.message.content.find(block => block.type === 'text').text)
       assert.ok(typeof record.title === 'string' && record.title.length > 0, 'The created reminder has no title')
+      assert.equal(record.kind, 'rrule', 'The model must use the current Schedule creation schema')
+      assert.equal(record.rrule, reminder.rrule)
+      assert.equal(record.status, 'active')
+      assert.deepEqual(record.target, { kind: 'session', sessionId })
       phase = 'render the created reminder card'
       await waitFor(async () => {
         reminderObservation = await evaluate(`const cards = [...root.querySelectorAll('[data-tool="schedule_create"]:not([data-state])')];
@@ -257,23 +272,32 @@ export async function runCompatibilityCheck({ root, workspace, evaluate, request
             hasRoot: !!root, listVisible: !!root?.querySelector('nav') }`)
         return reminderObservation.titleVisible
       })
+      phase = 'arm the same reminder through revision-checked Host task management'
+      const armed = await rpc('schedule/edit', { request: { id: record.id, action: 'update',
+        expectedUpdatedAt: record.updatedAt ?? null, patch: { timing: { kind: 'after', after_seconds: 5 } } } })
+      assert.equal(armed.id, record.id)
+      assert.equal(armed.kind, 'after')
+      assert.equal(armed.status, 'active')
+      assert.deepEqual(armed.target, record.target)
       phase = 'observe the due reminder in the conversation'
       await waitFor(async () => {
         const events = await currentEvents()
-        const delivery = events.find(event => event.type === 'user/message' && event.data.source.kind === 'schedule')
+        const delivery = events.find(event => event.type === 'user/message' && event.data.source.kind === 'schedule'
+          && event.data.content.some(block => block.type === 'text' && block.text.startsWith('[SCHEDULE REMINDER]\n')))
         return delivery !== undefined && events.some(event => event.type === 'assistant/message' && event.seq > delivery.seq
           && JSON.stringify(event.data).includes('REMINDER_DELIVERED'))
           && await evaluate(`return root.innerText.includes('REMINDER_DELIVERED') && !root.querySelector('[data-streaming="true"]')`)
       }, 90_000)
-      const events = await currentEvents()
-      assert.ok(events.some(event => event.type === 'assistant/message' && JSON.stringify(event.data).includes('REMINDER_DELIVERED')))
-      const deliveries = events.filter(event => event.type === 'user/message' && event.data.source.kind === 'schedule')
-      assert.equal(deliveries.length, 1)
+      const observeDelivery = async () => assertReminderDelivery(await currentEvents(), {
+        scheduleId: record.id, sessionId, prompt: reminder.prompt,
+        finished: await rpc('schedule/view', { request: { id: record.id } }),
+        history: await rpc('schedule/history', { request: { id: record.id, limit: 10 } }),
+      })
+      const delivered = await observeDelivery()
       phase = 'restore the reminder without duplicate delivery'
       await restart()
       await waitFor(() => evaluate('return root.innerText.includes("REMINDER_DELIVERED")'))
-      assert.equal((await currentEvents()).filter(event => event.type === 'user/message'
-        && event.data.source.kind === 'schedule').length, 1)
+      assert.deepEqual(await observeDelivery(), delivered, 'Restart changed the reminder messages or delivery history')
     } else {
       phase = 'finish the initial Session before changing its preset'
       await send('Reply only PRESET_SETUP_DONE. Do not call tools.')

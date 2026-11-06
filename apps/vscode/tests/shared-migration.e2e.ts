@@ -13,7 +13,7 @@ import { generationLogPath, compressZstdFrame, readSessionLog } from './read-ses
 import { HostProxy } from '../src/proxy.ts'
 import { sharedBackendApi } from '../../desktop/tests/shared-backend-harness.ts'
 
-it('continues V3 history, restores working directories and preserves the original project and predecessor', async (context) => {
+it('continues V3 history, restores alpha working directories and preserves the original project and predecessor', async (context) => {
   const root = await mkdtemp(join(tmpdir(), 'dsh-shared-migration-'))
   context.onTestFinished(() => rm(root, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 }))
   const home = join(root, 'home')

@@ -7,7 +7,7 @@ import { EXTENSION_ID } from '../scripts/extension-identity.mjs'
 it('accepts GitHub preview metadata and refuses SemVer prereleases for Marketplace preparation', () => {
   expect(manifestProblems(manifest, false)).toEqual([])
   const prereleaseError = 'Marketplace requires a major.minor.patch version without SemVer prerelease identifiers'
-  expect(manifestProblems({ ...manifest, version: '0.0.2-alpha.1' }, true)).toEqual([prereleaseError])
+  expect(manifestProblems(manifest, true)).toEqual([prereleaseError])
   expect(manifestProblems({ ...manifest, version: '0.0.2-rc.1' }, false)).toEqual([])
   expect(manifestProblems({ ...manifest, version: '0.0.2-rc.1' }, true)).toEqual([prereleaseError])
   expect(manifestProblems({ ...manifest, version: '0.0.2' }, true)).toEqual([])
@@ -20,7 +20,7 @@ it('accepts GitHub preview metadata and refuses SemVer prereleases for Marketpla
 it('identifies the community author and derives the canonical editor identity from the manifest', () => {
   expect(manifest.author).toEqual({ name: 'LonelyQuantum', url: 'https://github.com/LonelyQuantum' })
   expect(manifest.publisher).toBe('LonelyQuantum')
-  expect(manifest.version).toBe('0.0.2-rc.2')
+  expect(manifest.version).toBe('0.0.2-rc.3')
   expect(EXTENSION_ID).toBe(`${manifest.publisher}.${manifest.name}`.toLowerCase())
   expect(EXTENSION_ID).toBe('lonelyquantum.dsh-vscode-agent')
 })

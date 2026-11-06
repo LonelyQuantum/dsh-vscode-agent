@@ -76,7 +76,7 @@ describe('assembled shortcut command owners', () => {
     const shortcuts = client.ctx.shortcuts
     const settings = (client.ctx.slots.entries('sidebar.settings')[0]!.store as ReturnType<typeof createSettingsShellStore>).create()
     const reference = (client.ctx.slots.entries('shell.overlay').find(entry => entry.options.id === 'shortcuts')!.store as ReturnType<typeof createShortcutsStore>).create()
-    const layout = (client.ctx.slots.entries('root')[0]!.store as ReturnType<typeof createLayoutStore>).create()
+    const layout = (client.ctx.slots.entries('shell.content')[0]!.store as ReturnType<typeof createLayoutStore>).create()
     function Dialogs() {
       const settingsState = useSyncExternalStore(listener => settings.subscribe(listener), () => settings.getSnapshot())
       const referenceState = useSyncExternalStore(listener => reference.subscribe(listener), () => reference.getSnapshot())
@@ -130,12 +130,14 @@ describe('assembled shortcut command owners', () => {
     expect(settings.getSnapshot().open).toBe(false)
     const sidebar = layout.getSnapshot().layoutInfo.sidebar
     press('KeyB')
-    expect(layout.getSnapshot().layoutInfo.sidebar).not.toBe(sidebar)
+    expect(layout.getSnapshot().layoutInfo.sidebar).toBe(sidebar)
     press('Slash')
     expect(reference.getSnapshot().open).toBe(false)
     press('KeyB')
-    expect(layout.getSnapshot().layoutInfo.sidebar).toBe(sidebar)
+    expect(layout.getSnapshot().layoutInfo.sidebar).not.toBe(sidebar)
     press('KeyB', true)
+    expect(layout.getSnapshot().layoutInfo.sidebar).not.toBe(sidebar)
+    press('KeyB')
     expect(layout.getSnapshot().layoutInfo.sidebar).toBe(sidebar)
     const menu = (commandId: ShortcutCommandId): void => {
       act(() => {
@@ -144,6 +146,8 @@ describe('assembled shortcut command owners', () => {
     }
     menu('settings.open' as ShortcutCommandId)
     expect(settings.getSnapshot().open).toBe(true)
+    press('KeyB')
+    expect(layout.getSnapshot().layoutInfo.sidebar).toBe(sidebar)
     menu('settings.open' as ShortcutCommandId)
     expect(settings.getSnapshot().open).toBe(false)
     menu('shortcuts.open' as ShortcutCommandId)
