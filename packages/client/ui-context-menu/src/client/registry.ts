@@ -17,7 +17,10 @@ export class MenuRegistry {
   private readonly providers = new Map<string, Provider>()
   private readonly occurrences = new Set<() => void>()
   private disposed = false
-  constructor(private readonly failed: (message?: string) => void, private readonly timeoutMs?: number) {}
+  constructor(
+    private readonly failed: (message?: string, timedOutTarget?: ContextMenuTarget) => void,
+    private readonly timeoutMs?: number,
+  ) {}
 
   /**
    * Register actions for subsequent openings.
@@ -106,7 +109,7 @@ export class MenuRegistry {
           if (result instanceof Promise) clear()
           preparing = result instanceof Promise ? new Promise<void>((settle) => {
             const timer = this.timeoutMs === undefined ? undefined : setTimeout(() => {
-              deadline.abort(); this.failed()
+              deadline.abort(); this.failed(undefined, target)
             }, this.timeoutMs)
             const finish = (): void => { clearTimeout(timer); signal.removeEventListener('abort', finish); settle() }
             signal.addEventListener('abort', finish, { once: true })

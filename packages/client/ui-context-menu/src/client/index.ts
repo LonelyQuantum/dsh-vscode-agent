@@ -33,7 +33,7 @@ declare module '@deepseek-ai/dsh-client-ui-slots' {
     /** Optional React rows for existing extension positions; data contributions need no renderer. */
     'contextMenu.content': { kind: 'keyed'; scope: 'root'; owner: { target: ContextMenuTarget; dismiss: () => void } }
   }
-  interface LocaleNamespaceMap { /** Menu operation feedback. */ contextMenu: 'failed' }
+  interface LocaleNamespaceMap { /** Menu operation feedback. */ contextMenu: 'failed' | 'retry' }
 }
 
 /** Maximum time to prepare each contribution before omitting its pending actions. */
@@ -71,7 +71,18 @@ export function apply(ctx: Context, config: Config = Config({})): void {
       },
     } } })
   }
-  const registry = new MenuRegistry((message) => { notify(message ?? t('failed')) }, config.resolutionTimeoutMs)
+  const registry = new MenuRegistry((message, timedOutTarget) => {
+    const retry = active?.target === timedOutTarget ? active : undefined
+    const anchor = returnFocus
+    notify(message ?? t('failed'), false, retry === undefined ? undefined : {
+      label: t('retry'), failureLabel: t('failed'),
+      run: () => {
+        close()
+        anchor?.focus({ preventScroll: true })
+        contextMenus.open(retry.target, retry.point)
+      },
+    })
+  }, config.resolutionTimeoutMs)
   const cancelOpening = (): void => {
     clearTimeout(openingTimer); finishOpening?.(); finishOpening = undefined
     active?.unsubscribe(); active?.resolution.dispose(); active = undefined
