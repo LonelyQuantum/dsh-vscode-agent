@@ -110,29 +110,27 @@ async function checkFileDownload({ browser, root, evaluate, request, waitFor }, 
     // This connection belongs solely to the test-owned editor process.
     await cdp.send('Browser.setDownloadBehavior', { behavior: 'allow', downloadPath: directory })
     configured = true
-    const point = selector => evaluate(`const item = ${selector};
-      if (!item || item.disabled || item.getAttribute('aria-disabled') === 'true') return null;
-      item.scrollIntoView({ block: 'nearest' });
-      const box = item.getBoundingClientRect();
-      const x = box.x + box.width / 2, y = box.y + box.height / 2;
-      if (!item.contains(doc.elementFromPoint(x, y))) return null;
-      const offset = doc === document ? undefined : doc.defaultView.frameElement?.getBoundingClientRect();
-      return { x: x + (offset?.x ?? 0), y: y + (offset?.y ?? 0) }`)
-    const click = async (location, button) => {
-      await request('Input.dispatchMouseEvent', { type: 'mousePressed', button, clickCount: 1, ...location })
-      await request('Input.dispatchMouseEvent', { type: 'mouseReleased', button, clickCount: 1, ...location })
-    }
+    const frame = await waitFor(async () => {
+      for (const page of browser.contexts()[0].pages()) {
+        for (const candidate of page.frames()) {
+          if (await candidate.locator('[data-vscode-conversation]').count()) return candidate
+        }
+      }
+    })
+    // Locator actions wait for stable layout and route input through the Webview frame.
+    const file = frame.getByRole('button', { name: 'Download fixture', exact: true })
+    const download = frame.getByRole('menuitem', { name: 'Download', exact: true })
     phase = 'open the file context menu'
-    await click(await waitFor(() => point('[...root.querySelectorAll("button")].find(item => item.textContent.trim() === "Download fixture")')), 'right')
-    await waitFor(() => point('[...doc.querySelectorAll("[role=menuitem]")].find(item => item.textContent.trim() === "Download")'))
+    await file.click({ button: 'right', timeout: 60_000 })
+    await download.waitFor({ state: 'visible', timeout: 60_000 })
     phase = 'dismiss the context menu with Escape'
     await request('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 })
     await request('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 })
     await waitFor(() => evaluate('return !doc.querySelector("[role=menu]")'))
     phase = 'reopen the file context menu'
-    await click(await waitFor(() => point('[...root.querySelectorAll("button")].find(item => item.textContent.trim() === "Download fixture")')), 'right')
+    await file.click({ button: 'right', timeout: 60_000 })
     phase = 'select the Download menu item'
-    await click(await waitFor(() => point('[...doc.querySelectorAll("[role=menuitem]")].find(item => item.textContent.trim() === "Download")')), 'left')
+    await download.click({ timeout: 60_000 })
     phase = 'verify the completed file on disk'
     const downloaded = await waitFor(async () => {
       try { return await readFile(join(directory, 'menu-download.txt')) }
