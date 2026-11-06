@@ -223,7 +223,7 @@ it('offers a timeout retry for the captured target after outside dismissal and i
   ctx.contextMenus.register({ target: 'pluginDocument', id: 'file', order: 0, resolve })
   const anchor = document.createElement('button')
   document.body.append(anchor)
-  onTestFinished(() => anchor.remove())
+  onTestFinished(() => { anchor.remove() })
   anchor.focus()
   const target = { kind: 'pluginDocument' as const, value: { id: 'captured-file' } }
   ctx.contextMenus.open(target, { x: 20, y: 30 })
