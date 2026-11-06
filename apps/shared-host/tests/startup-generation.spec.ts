@@ -19,7 +19,7 @@ it.each([false, true])('waits for fresh discovery with reused child PID %s and r
   const childPid = 4242
   Object.defineProperty(child, 'pid', { value: childPid })
   vi.spyOn(child, 'unref').mockImplementation(() => {})
-  vi.spyOn(child, 'kill').mockImplementation(() => {
+  const kill = vi.spyOn(child, 'kill').mockImplementation(() => {
     queueMicrotask(() => { child.emit('close', 0, null) })
     return true
   })
@@ -55,7 +55,7 @@ it.each([false, true])('waits for fresh discovery with reused child PID %s and r
     })
     acquisition = acquireSharedHost({ home, version: 'fixture', role: 'vscode',
       launch: { protocol: 1, version: 'fixture', node: process.execPath, runtime: home } })
-    const settled = acquisition.catch(error => error)
+    const settled = acquisition.catch((error: unknown) => error)
     await Promise.race([staleRead.promise, settled.then((error) => { throw error })])
     await files.writeRecord(path, foreign)
     staleGeneration.resolve(undefined)
@@ -66,7 +66,7 @@ it.each([false, true])('waits for fresh discovery with reused child PID %s and r
     expect(await settled).toBe(freshRefusal)
     expect(connect).toHaveBeenCalledTimes(2)
     expect(connect.mock.calls.at(-1)?.[0]).toEqual(fresh)
-    expect(child.kill).toHaveBeenCalledWith('SIGTERM')
+    expect(kill).toHaveBeenCalledWith('SIGTERM')
   } finally {
     staleGeneration.resolve(undefined)
     foreignGeneration.resolve(undefined)
