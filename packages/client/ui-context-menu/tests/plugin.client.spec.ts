@@ -2,7 +2,7 @@
 import type { MenuAction } from '../src/client/types.ts'
 import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
 import { Context } from '@deepseek-ai/cordis'
-import { afterEach, expect, it, vi } from 'vitest'
+import { afterEach, expect, it, onTestFinished, vi } from 'vitest'
 import type { SlotRegistry } from '@deepseek-ai/dsh-client-ui-renderer/client'
 import type { MenuOverlayInjected } from '../src/client/View.tsx'
 import { apply, inject } from '../src/client/index.ts'
@@ -194,4 +194,73 @@ it('leaves unbound keyboard gestures native', async () => {
     document.dispatchEvent(event)
     expect(event.defaultPrevented).toBe(false)
   } finally { await fiber.dispose() }
+})
+
+async function retryFixture() {
+  const ctx = new Context()
+  ctx.provide('shortcuts', { catalog: createSnapshotStore([]) } as never)
+  let store!: ReturnType<ReturnType<typeof createMenuStore>['create']>
+  ctx.provide('slots', { provideRoot: () => () => {},
+    inject: (_name: string, register: Parameters<SlotRegistry['inject']>[1]) => ctx.effect(register),
+    register: (entry: { store: ReturnType<typeof createMenuStore> }) => { store = entry.store.create(); return () => {} },
+  } as never)
+  ctx.provide('locale', { register: () => () => {}, bind: () => (key: string) => key } as never)
+  const fiber = ctx.plugin({ inject, apply })
+  onTestFinished(() => fiber.dispose())
+  await fiber.await()
+  return { ctx, store }
+}
+
+it('offers a timeout retry for the captured target after outside dismissal and ignores expired results', async () => {
+  vi.useFakeTimers()
+  const { ctx, store } = await retryFixture()
+  const first = Promise.withResolvers<readonly MenuAction[]>()
+  const signals: AbortSignal[] = []
+  const resolve = vi.fn((_target: { id: string }, signal: AbortSignal) => {
+    signals.push(signal)
+    return signals.length === 1 ? first.promise : Promise.resolve([{ id: 'download', label: 'Download' }])
+  })
+  ctx.contextMenus.register({ target: 'pluginDocument', id: 'file', order: 0, resolve })
+  const anchor = document.createElement('button')
+  document.body.append(anchor)
+  onTestFinished(() => anchor.remove())
+  anchor.focus()
+  const target = { kind: 'pluginDocument' as const, value: { id: 'captured-file' } }
+  ctx.contextMenus.open(target, { x: 20, y: 30 })
+  await vi.advanceTimersByTimeAsync(1000)
+  expect(signals[0]?.aborted).toBe(true)
+  expect(store.getSnapshot().items).toEqual([])
+  const retry = store.getSnapshot().notice!.action!
+  expect(retry?.label).toBe('retry')
+  first.resolve([{ id: 'expired', label: 'Expired' }])
+  await vi.advanceTimersByTimeAsync(0)
+  expect(store.getSnapshot().items).toEqual([])
+  document.body.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true }))
+  expect(ctx.contextMenus.active.getSnapshot()).toBeNull()
+  retry.onClick()
+  retry.onClick()
+  await vi.advanceTimersByTimeAsync(20)
+  expect(resolve).toHaveBeenCalledTimes(2)
+  expect(ctx.contextMenus.active.getSnapshot()).toEqual(target)
+  expect(store.getSnapshot().point).toEqual({ x: 20, y: 30 })
+  expect(store.getSnapshot().items.map(item => item.label)).toEqual(['Download'])
+  expect(document.activeElement).toBe(anchor)
+})
+
+it('keeps an embedded timeout from retrying an unrelated open menu', async () => {
+  vi.useFakeTimers()
+  const { ctx, store } = await retryFixture()
+  ctx.contextMenus.register({ target: 'pluginDocument', id: 'file', order: 0,
+    resolve: ({ id }) => id === 'embedded' ? new Promise<readonly MenuAction[]>(() => {}) : [{ id: 'open', label: 'Open' }],
+  })
+  const target = { kind: 'pluginDocument' as const, value: { id: 'open-menu' } }
+  ctx.contextMenus.open(target, { x: 3, y: 4 })
+  await vi.advanceTimersByTimeAsync(20)
+  const embedded = ctx.contextMenus.resolve({ kind: 'pluginDocument', value: { id: 'embedded' } })
+  try {
+    await vi.advanceTimersByTimeAsync(1000)
+    expect(store.getSnapshot().notice?.action).toBeUndefined()
+    expect(ctx.contextMenus.active.getSnapshot()).toEqual(target)
+    expect(store.getSnapshot().items.map(item => item.label)).toEqual(['Open'])
+  } finally { embedded.dispose() }
 })
