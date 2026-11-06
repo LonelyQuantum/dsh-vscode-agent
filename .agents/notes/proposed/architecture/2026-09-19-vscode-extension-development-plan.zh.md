@@ -14,6 +14,12 @@ Status: proposed
 
 保留轻量的 VS Code Extension Host 和带编辑器专用布局的嵌入式 DSH Client。默认每个规范化 Harness 主目录只有一个共享 Desktop profile 后端，两端均可通过共享配置文件运行器启动它；隔离模式仅作为显式选择保留。DSH 负责提供方配置、凭据、对话、权限及执行。首先验证 Windows 本地工作区分发；其他操作系统和远程工作区需要独立里程碑。
 
+### 共享恢复修复 — 2026-11-06
+
+Alpha 保持 DSH `0.2.2-alpha.3` 与扩展 `0.0.2-alpha.3`。RC 线现以扩展 `0.0.2-rc.3` 对齐 DSH `0.2.2-rc.1`，取代下方较早计划中的 RC 目标。
+
+Alpha 包含共享后台启动代际检查、现有 1000 ms 准备期限后的文件菜单重试、等待元素可操作的文件定位器、有容量限制的输入失败诊断及原生夹具按键输入。十二个定向源码文件通过 53 项测试，十三项原生验收驱动单元测试通过。Alpha 本轮修复的验收范围为源码测试，重建后的 RC 安装包承载安装版编辑器及受控元数据超时证据。Alpha 分发这些修复前需要重建 VSIX 并完成安装检查。
+
 ### 发行检查与下一轮适配 — 2026-11-06
 
 已拉取官方 `master`，本地 `master` 已快进同步，相比上次检查新增 260 个可达提交。最新公开 RC 为 [dsh-v0.2.2-rc.1](https://github.com/deepseek-ai/deepseek-harness/releases/tag/dsh-v0.2.2-rc.1)，发布于 2026-11-04 13:07 UTC。最新公开 Alpha 仍为 [dsh-v0.2.2-alpha.3](https://github.com/deepseek-ai/deepseek-harness/releases/tag/dsh-v0.2.2-alpha.3)。直接比较两个标签，恰有 387 个包清单发生变化，每个都仅修改版本字段。因此，RC1 晋级了 Alpha3 的实现，包括 Cordis 4.1.0 和 Loader 1.1.0 的版本晋级。

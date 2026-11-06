@@ -14,6 +14,12 @@ Maintain separate alpha and RC development lines, initially targeting official `
 
 Keep a thin VS Code Extension Host and an embedded DSH Client with an editor-specific layout. Default to one shared Desktop-profile backend per canonical Harness home, started by either native client through the shared profile runner; retain isolated mode only as an explicit choice. DSH owns provider configuration, credentials, conversations, permissions, and execution. Qualify Windows local-workspace distribution first; additional operating systems and remote workspaces require separate milestones.
 
+### Shared recovery fixes — 2026-11-06
+
+Alpha retains DSH `0.2.2-alpha.3` and extension `0.0.2-alpha.3`. The RC line now targets DSH `0.2.2-rc.1` as extension `0.0.2-rc.3`, superseding the RC target in the earlier plan below.
+
+Alpha includes the shared startup-generation check, file-menu Retry after the existing 1000 ms preparation deadline, actionable file locators, bounded input-failure diagnostics and native fixture keystrokes. Twelve focused source files pass 53 tests. Thirteen native harness unit tests pass. Alpha qualification for these fixes covers source tests. The rebuilt RC archive owns the installed-editor and controlled metadata-timeout evidence. Alpha requires a rebuilt VSIX and installed checks before distributing these fixes.
+
 ### Release check and next adaptation — 2026-11-06
 
 Official `master` is fetched and local `master` is fast-forwarded to it, adding 260 reachable commits since the previous check. The latest public RC is [dsh-v0.2.2-rc.1](https://github.com/deepseek-ai/deepseek-harness/releases/tag/dsh-v0.2.2-rc.1), published on 2026-11-04 at 13:07 UTC. The latest public Alpha remains [dsh-v0.2.2-alpha.3](https://github.com/deepseek-ai/deepseek-harness/releases/tag/dsh-v0.2.2-alpha.3). Direct comparison of these two tags finds exactly 387 changed package manifests, each changing only its version field. RC1 therefore promotes the Alpha3 implementation, including Cordis 4.1.0 and Loader 1.1.0 version promotion.
