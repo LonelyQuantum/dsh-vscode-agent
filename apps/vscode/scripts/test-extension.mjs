@@ -1,4 +1,5 @@
 /** Exercise a development extension or an installed VSIX in an isolated VS Code window. */
+import { typeText } from './keyboard-input.mjs'
 import { spawn } from 'node:child_process'
 import { cp, glob, mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -257,7 +258,7 @@ try {
         await request('Input.dispatchKeyEvent', { type: 'keyUp', key, code, windowsVirtualKeyCode })
       }
       await key('End', 'End', 35)
-      await request('Input.insertText', { text: ' Read the attached editor snapshot. Reply with the value of editorOnly, replacing its VSCODE_ prefix with VERIFIED_. Do not call tools.' })
+      await typeText(request, ' Read the attached editor snapshot. Reply with the value of editorOnly, replacing its VSCODE_ prefix with VERIFIED_. Do not call tools.')
       await key('Enter', 'Enter', 13)
       await waitFor(() => evaluate(`return root.innerText.includes('VERIFIED_UNSAVED_42')
         && ![...root.querySelectorAll('button')].some(button => /Stop generat|停止生成/.test(button.getAttribute('aria-label') ?? ''))`), 120_000)
@@ -286,12 +287,12 @@ try {
         console.log('VSCODE_BINARY_UPLOAD_OK')
       }
       await evaluate("root.querySelector('[data-composer-input]').focus()")
-      await request('Input.insertText', { text: 'Write a very long, detailed explanation of TypeScript generics. Do not call tools.' })
+      await typeText(request, 'Write a very long, detailed explanation of TypeScript generics. Do not call tools.')
       await key('Enter', 'Enter', 13)
       await waitFor(() => evaluate("return [...root.querySelectorAll('button')].some(button => /Stop generat|停止生成/.test(button.getAttribute('aria-label') ?? ''))"))
       if (values.interactions) {
         await evaluate("root.querySelector('[data-composer-input]').focus()")
-        await request('Input.insertText', { text: 'Instead, finish with QUEUE_STEER_ACCEPTED.' })
+        await typeText(request, 'Instead, finish with QUEUE_STEER_ACCEPTED.')
         await key('Enter', 'Enter', 13)
         await waitFor(() => evaluate("return !!root.querySelector('[data-queue-dock] [aria-label=\"Steer queued message\"]:not(:disabled)')"))
         await evaluate("root.querySelector('[data-queue-dock] [aria-label=\"Steer queued message\"]').click()")
@@ -306,7 +307,7 @@ try {
         await waitFor(() => evaluate("return [...doc.querySelectorAll('[role=menuitem]')].some(item => item.textContent.includes('Read Only'))"))
         await evaluate("[...doc.querySelectorAll('[role=menuitem]')].find(item => item.textContent.includes('Read Only')).click()")
         await evaluate("root.querySelector('[data-composer-input]').focus()")
-        await request('Input.insertText', { text: 'Use a file-writing tool to create reviewed.txt with exactly REVIEWED_FROM_VSCODE and a final newline. Request the necessary approval. Do not run shell commands. After writing, reply EDIT_DONE.' })
+        await typeText(request, 'Use a file-writing tool to create reviewed.txt with exactly REVIEWED_FROM_VSCODE and a final newline. Request the necessary approval. Do not run shell commands. After writing, reply EDIT_DONE.')
         await key('Enter', 'Enter', 13)
         await waitFor(() => evaluate("return !!root.querySelector('[data-approval-key]')"), 90_000)
         await evaluate("[...root.querySelector('[data-approval-key]').querySelectorAll('button')].find(button => /Allow once|允许一次/.test(button.textContent)).click()")
@@ -322,7 +323,7 @@ try {
         if (!downloaded) throw new Error('Webview file download changed the captured test bytes')
         console.log('VSCODE_FILE_DOWNLOAD_OK')
         await evaluate("root.querySelector('[data-composer-input]').focus()")
-        await request('Input.insertText', { text: 'Use ask_user_question to ask which label to use, with exactly two options: Alpha and Beta. Wait for my answer, then reply exactly QUESTION_DONE. Do not call other tools.' })
+        await typeText(request, 'Use ask_user_question to ask which label to use, with exactly two options: Alpha and Beta. Wait for my answer, then reply exactly QUESTION_DONE. Do not call other tools.')
         await key('Enter', 'Enter', 13)
         await waitFor(() => evaluate("return !!root.querySelector('[data-question-key] [role=radio][aria-label=Alpha]')"), 90_000)
         await evaluate("const option = root.querySelector('[data-question-key] [role=radio][aria-label=Alpha]'); option.focus(); option.click()")

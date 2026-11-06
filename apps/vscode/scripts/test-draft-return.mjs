@@ -1,4 +1,5 @@
 /** Unsent workspace drafts survive visits to an existing conversation in the installed editor. */
+import { typeText } from './keyboard-input.mjs'
 import { strict as assert } from 'node:assert'
 import { selectRecoveredSession } from './session-restoration.mjs'
 
@@ -22,7 +23,7 @@ export async function runDraftReturnCheck({ evaluate, request, waitFor }) {
   await back()
   const blank = await evaluate('return doc.defaultView.__DSH_VSCODE__.lastSession()')
   await evaluate('root.querySelector("[data-composer-input]").focus()')
-  await request('Input.insertText', { text: 'RC3_UNSENT_WORKSPACE_DRAFT' })
+  await typeText(request, 'RC3_UNSENT_WORKSPACE_DRAFT')
   await evaluate('[...root.querySelectorAll("button")].find(button => button.textContent === "Attach selection").click()')
   await waitFor(() => evaluate('return root.querySelectorAll("[data-composer-chip=editor-context]").length === 1'))
   const draft = await evaluate('return root.querySelector("[data-composer-input]").textContent')

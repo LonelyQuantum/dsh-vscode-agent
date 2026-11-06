@@ -1,4 +1,5 @@
 /** Session migration and live interaction qualification inside a test-owned VS Code profile. */
+import { typeText } from './keyboard-input.mjs'
 import { strict as assert } from 'node:assert'
 import { glob, mkdir, readFile, readdir, rm, stat, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
@@ -41,7 +42,7 @@ export async function runCompatibilityCheck({ root, workspace, evaluate, request
   const send = async text => {
     await waitFor(() => evaluate('return root?.querySelector("[data-composer-input]")?.getAttribute("contenteditable") === "true"'))
     await evaluate('root.querySelector("[data-composer-input]").focus()')
-    await request('Input.insertText', { text })
+    await typeText(request, text)
     await key('Enter')
     await waitFor(() => evaluate(`return [...root.querySelectorAll('[data-user-message]')].some(node => node.textContent.includes(${JSON.stringify(text)}))`))
   }
