@@ -14,6 +14,28 @@ Maintain separate alpha and RC development lines, initially targeting official `
 
 Keep a thin VS Code Extension Host and an embedded DSH Client with an editor-specific layout. Default to one shared Desktop-profile backend per canonical Harness home, started by either native client through the shared profile runner; retain isolated mode only as an explicit choice. DSH owns provider configuration, credentials, conversations, permissions, and execution. Qualify Windows local-workspace distribution first; additional operating systems and remote workspaces require separate milestones.
 
+### Release check and next adaptation — 2026-11-06
+
+Official `master` is fetched and local `master` is fast-forwarded to it, adding 260 reachable commits since the previous check. The latest public RC is [dsh-v0.2.2-rc.1](https://github.com/deepseek-ai/deepseek-harness/releases/tag/dsh-v0.2.2-rc.1), published on 2026-11-04 at 13:07 UTC. The latest public Alpha remains [dsh-v0.2.2-alpha.3](https://github.com/deepseek-ai/deepseek-harness/releases/tag/dsh-v0.2.2-alpha.3). Direct comparison of these two tags finds exactly 387 changed package manifests, each changing only its version field. RC1 therefore promotes the Alpha3 implementation, including Cordis 4.1.0 and Loader 1.1.0 version promotion.
+
+| Development line | Current DSH baseline | Next DSH target | Extension version plan |
+|---|---|---|---|
+| `develop/vscode-rc` | `dsh-v0.2.1-rc.5` | `dsh-v0.2.2-rc.1` | Advance `0.0.2-rc.2` to `0.0.2-rc.3` during adaptation. |
+| `develop/vscode-alpha` | `dsh-v0.2.2-alpha.3` | Await a newer public Alpha tag. | Retain `0.0.2-alpha.3` until its next DSH baseline update. |
+
+RC1 carries the unified context menus, Session read/activation and projection APIs, Host-managed Schedule tasks, Forge/worktree integration, updated model configuration and Node 24.9 minimum already integrated on the Alpha line. Compare RC-specific changes before porting the reviewed Alpha implementation. The RC and Alpha branch heads have diverged, so matching behavior must be verified when selecting changes. Preserve release tags and published artifacts through merge-forward integration.
+
+The fetched mainline also contains failed-generation retry with accepted-input deduplication, conversation recovery after an incremental flush failure, context-injection rows, session open-in-app/export menus, subagent catalog names, apply_patch row summaries, floating-panel fixes, macOS plain-text paste shortcuts and Desktop publication/channel recovery work. `master` has 811 reachable commits beyond the RC1 tag. These are tracked for the next release-based Alpha adaptation, especially conversation continuation and the new menu/export dependencies.
+
+| Phase | Planned change | Required evidence | Status |
+|---|---|---|---|
+| R1 — RC baseline and versions | Merge the official RC1 tag into `develop/vscode-rc`, resolve conflicts using the reviewed Alpha3 integration, and reconcile RC-specific changes. Set the extension to `0.0.2-rc.3` and the four fork-owned DSH packages to `0.2.2-rc.1`. Update packaging examples and release expectations. | Verify tag ancestry, dependency closure, package/version policy and the external Node 24.9 minimum. Development uses pnpm `11.28.5`. | Planned |
+| R2 — Shared runtime and native transport | Port Alpha's explicit owner Peer, Session activation/projection handling and official bundle imports. Retain Desktop-only file authorization and plugin diagnostics, public image isolation, 50 MiB uploads and bounded same-file revision redirects. | Focused transport/lease/privacy checks and source shared-backend tests cover independent startup, shared provider configuration, history and competing approvals. Keep channel-specific Harness homes and test each with its matching Desktop runtime. | Planned |
+| R3 — Editor layout and lifecycle | Port the shared Shell with `shell.content`, context-menu overlays, the editor's nonmodal release notice, immediate Enter readiness and historical Session activation. Reuse the RRULE Schedule fixture and distinguish change notices from actual delivery through receipt/history checks. | Browser replay and native onboarding cover focus, menus, download, API/model setup and drafts. Targeted checks cover migration, Auto removal, compaction and Schedule receipt identity. | Planned |
+| R4 — Distribution qualification | Complete relevant source, compiler, documentation and release checks, then build one Windows VSIX from committed source. Test the packaged shared runtime and the exact archive in isolated editor installations. Record results and checksum in this plan. | Eleven packaged shared-backend tests and fourteen installed scenarios cover UX, Workspace Trust, live interactions, faults, migration, Auto, compaction, timed questions and reminders. Run editor scenarios serially and audit source, history and the complete archive for sensitive data. | Planned |
+
+Commit each coherent phase after its checks. RC1 receives fresh artifact acceptance because package versions, runtime identity and the installed dependency set change. The Alpha3 acceptance below supplies reusable code and scenarios. It remains the recorded qualification of its own archive.
+
 ### Current release adaptation — 2026-11-04
 
 Alpha adaptation is complete for Windows local workspaces on official `dsh-v0.2.2-alpha.3`, with branch `develop/vscode-alpha` and extension version `0.0.2-alpha.3`. RC remains on `dsh-v0.2.1-rc.5` with extension `0.0.2-rc.2`. The tagged Alpha release is merged forward, preserving earlier commits, tags and published artifacts. The installed extension requires external Node 24.9 or newer; development uses pnpm `11.28.5`. Alpha and RC retain separate Harness homes.
