@@ -4,6 +4,9 @@ English | [中文](CHANGELOG.zh.md)
 
 ## Unreleased
 
+- Wait for fresh shared-backend discovery after crashes and offer Retry when file-menu preparation times out.
+- Exercise composer text through native key events, including immediate typing after deletion.
+
 - Adapt the RC line to DSH `0.2.2-rc.1` as extension `0.0.2-rc.3`, including the shared runtime, transport and editor layout qualified on Alpha3.
 
 - Target DSH `0.2.2-alpha.3` as extension `0.0.2-alpha.3`; retain separate Alpha and RC runtime homes.
