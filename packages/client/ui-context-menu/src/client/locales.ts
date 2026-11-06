@@ -8,4 +8,4 @@ export const dictionaries = {
   de: { failed: 'Die Aktion konnte nicht abgeschlossen werden. Versuchen Sie es erneut.', retry: 'Erneut versuchen' },
   ru: { failed: 'Не удалось выполнить действие. Повторите попытку.', retry: 'Повторить' },
   pt: { failed: 'Não foi possível concluir a ação. Tente novamente.', retry: 'Tentar novamente' },
-} satisfies Record<string, { failed: string }>
+} satisfies Record<string, { failed: string; retry: string }>
