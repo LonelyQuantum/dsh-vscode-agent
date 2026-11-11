@@ -26,7 +26,7 @@ Tool permissions apply to model actions; review prompts and file diffs before gr
 
 ## Preview limits and support
 
-The VSIX includes the Node Host and client assets, not Electron, Node, pnpm or the Desktop Python/Office skills payload. Desktop-specific Office/Python resources require a compatible Desktop runtime. This is a community preview, not a security certification or a promise that arbitrary plugins are safe.
+The VSIX includes the Node Host, client assets, Office conversion tools and packaged Office skills. Office authoring uses the user Python environment when VS Code starts the backend independently. A matching Desktop can supply bundled Python dependencies. Install a compatible external Node to run the extension. This is a community preview, not a security certification or a promise that arbitrary plugins are safe.
 
 Auto review is experimental and disabled by default. An intermittent reviewer-removal timeout has not been explained; use manual approval for predictable decisions. Simultaneous conflicting approval decisions across clients have not been manually qualified.
 

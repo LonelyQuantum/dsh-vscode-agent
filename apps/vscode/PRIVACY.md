@@ -14,6 +14,8 @@ Conversation logs and attachments can contain source code, local paths, tool out
 
 Sending a prompt can transmit messages, selected editor context, attachments, tool results and assembled agent context to the configured model provider. Capturing selected text or Problems alone does not send a model request; submission includes the captured snapshot. Tools and installed plugins can access files, run commands and contact external services according to configuration and permissions. The maintainer cannot control provider retention or guarantee that plugins redact private data.
 
+Office tools authorize source files through the shared filesystem service and parse them with LibreOffice Kit in the Host process, using the operating-system account permissions of that process.
+
 ## Product analytics
 
 New shared homes initialized by either community client disable product analytics. Existing profiles retain their policy, including an enabled upstream default; attaching this extension does not disable collection in an existing backend. When enabled, Desktop interactions and Host compaction events can reach DeepSeek's product collector, separately from Session feedback. The [product policy](../../packages/client/product-analytics/README.md) lists fields and timing. `DSH_TELEMETRY_DISABLED` does not disable this product exporter; change the profile's `product-analytics` configuration instead. Model requests and tool networking are unaffected.

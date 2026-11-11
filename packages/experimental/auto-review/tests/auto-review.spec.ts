@@ -1808,7 +1808,7 @@ describe('cancellation and integration teardown', () => {
     const cancel = vi.fn()
     const agent: Agent = { ...original, ctx, cancel, whenIdle: () => Promise.resolve(),
       runMaintenance: task => task(new AbortController().signal) }
-    const unregister = ctx.agents.enter(agent, undefined)
+    const unregister = ctx.agents.enter(agent)
     const id = TerminalSessionId('owned-terminal')
     vi.spyOn(ctx.terminals, 'list').mockReturnValue([{ sessionId: id, type: 'shell', status: { kind: 'running' } }])
     const kill = vi.spyOn(ctx.terminals, 'kill').mockImplementation(async () => {
@@ -1852,7 +1852,7 @@ describe('cancellation and integration teardown', () => {
     const cancel = vi.fn()
     const agent: Agent = { ...original, ctx, cancel, whenIdle: () => Promise.resolve(),
       runMaintenance: task => task(new AbortController().signal) }
-    const unregister = ctx.agents.enter(agent, undefined)
+    const unregister = ctx.agents.enter(agent)
     try {
       await auto.dispose()
       expect(ctx.permissionPresets.current(session)).toBe('read-only')

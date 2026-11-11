@@ -4,6 +4,8 @@ English | [中文](CHANGELOG.zh.md)
 
 ## Unreleased
 
+- Adapt the RC line to DSH `0.2.2-rc.2` as extension `0.0.2-rc.4`, including CSS-anchored menus and shared-bundle Office startup.
+
 - Wait for fresh shared-backend discovery after crashes and offer Retry when file-menu preparation times out.
 - Exercise composer text through native key events, including immediate typing after deletion.
 

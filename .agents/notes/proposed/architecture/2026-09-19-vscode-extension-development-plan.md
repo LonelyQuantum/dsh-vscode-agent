@@ -14,6 +14,22 @@ Maintain separate alpha and RC development lines, initially targeting official `
 
 Keep a thin VS Code Extension Host and an embedded DSH Client with an editor-specific layout. Default to one shared Desktop-profile backend per canonical Harness home, started by either native client through the shared profile runner; retain isolated mode only as an explicit choice. DSH owns provider configuration, credentials, conversations, permissions, and execution. Qualify Windows local-workspace distribution first; additional operating systems and remote workspaces require separate milestones.
 
+### RC2 adaptation — 2026-11-12
+
+Official `master` is fetched and local `master` is fast-forwarded by 923 reachable commits. The latest public RC is [dsh-v0.2.2-rc.2](https://github.com/deepseek-ai/deepseek-harness/releases/tag/dsh-v0.2.2-rc.2), published on 2026-11-11 at 11:33 UTC. RC2 adds 1,568 reachable commits and changes 4,645 files relative to RC1. The latest public Alpha is `dsh-v0.2.2-alpha.3`.
+
+The RC development line targets DSH `0.2.2-rc.2` and extension `0.0.2-rc.4`. Integration merges the official release forward. The Alpha development line targets DSH `0.2.2-alpha.3` and extension `0.0.2-alpha.3`.
+
+RC2 adds nested named subagents, per-Session team mode, worktree/GitHub review actions, earlier-history loading, generation continuation, configurable model retries, masked credential editing and broader paste routing. Menus use CSS anchors and shared context-menu buttons. Office conversion and skills move into the shared bundle, which selects bundled or user Python resources from `DSH_PRIMARY_RUNTIME`. Session append wrappers, terminal controllers, account notifications and tool error consumers require migration review. The release also fixes duplicate accepted inputs, chat flush recovery, authentication accumulation and cancellation cleanup.
+
+| Phase | Adaptation and verification | Status |
+|---|---|---|
+| R1 — Baseline | Merge the RC2 tag, resolve shared-host and menu changes, update the four fork package versions, extension metadata and dependency lockfile. | Integrated, checks pending |
+| R2 — Behavior | Build Host and Client faces, check aggregate test types, run focused native transport, shared approvals, provider/migration and menu regressions, then validate the editor layout and live recovery. | Pending |
+| R3 — Distribution | Build a Windows VSIX from committed source, verify the packaged dependency closure, install it in isolated VS Code profiles and scan source, own history and the complete archive for sensitive data. | Pending |
+
+Qualification evidence is recorded after the adapted source and archive pass their checks. Existing Session generations are retained. Upgrade a copied Harness home before sharing it between matching RC2 native clients. [Office migration](../../../../docs/upgrade-guide/v0.2.2-alpha.3/office-operation-tools/guide.md), [terminal changes](../../../../docs/upgrade-guide/v0.2.2-rc.1/terminal-bundle-sidebar-backend/guide.md) and [Session append overloads](../../../../docs/upgrade-guide/v0.2.2-rc.1/session-append-overloads/guide.md) identify the relevant integration changes.
+
 ### RC adaptation and qualification — 2026-11-06
 
 Official `master` is fetched and local `master` is fast-forwarded to it, adding 260 reachable commits since the previous check. The latest public RC is [dsh-v0.2.2-rc.1](https://github.com/deepseek-ai/deepseek-harness/releases/tag/dsh-v0.2.2-rc.1), published on 2026-11-04 at 13:07 UTC. The latest public Alpha remains [dsh-v0.2.2-alpha.3](https://github.com/deepseek-ai/deepseek-harness/releases/tag/dsh-v0.2.2-alpha.3). Direct comparison finds exactly 387 changed package manifests, each changing only its version field. RC1 promotes the Alpha3 implementation, including Cordis 4.1.0 and Loader 1.1.0.

@@ -26,7 +26,7 @@
 
 ## 预览限制与支持
 
-VSIX 包含 Node Host 和客户端资源，不包含 Electron、Node、pnpm 或 Desktop 的 Python/Office 技能资源。Desktop 专属 Office/Python 资源需要兼容的桌面运行时。此版本是社区预览，不是安全认证，也不保证任意插件都安全。
+VSIX 包含 Node Host、客户端资源、Office 转换工具及打包的 Office 技能。VS Code 独立启动后台时，Office 编写使用用户 Python 环境；匹配版本的 Desktop 可提供内置 Python 依赖。运行扩展需要安装兼容的外部 Node。此版本是社区预览，不是安全认证，也不保证任意插件都安全。
 
 Auto 审查属于默认禁用的实验功能。偶发的审查器移除超时尚未查明原因；需要可预测的审批决策时请使用人工审批。跨客户端同时提交相互冲突的审批决策尚未完成人工验收。
 

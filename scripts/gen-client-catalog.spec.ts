@@ -241,7 +241,7 @@ describe('the real workspace surface', () => {
     expect(entries.length).toBeGreaterThan(30)
     for (const entry of entries) {
       expect(entry.summary, `${entry.key} has no summary`).not.toBe('')
-      expect(['single', 'list', 'keyed', 'chain']).toContain(entry.kind)
+      expect(['single', 'list', 'keyed', 'chain', 'hoc']).toContain(entry.kind)
       expect(['root', 'session', 'session-maybe']).toContain(entry.scope)
     }
     // Replacing the root removes shared overlays as well as application content.
@@ -252,6 +252,11 @@ describe('the real workspace surface', () => {
     expect(content?.kind).toBe('single')
     expect(content?.scope).toBe('root')
     expect(content?.occupants.join(' ')).toContain('AppFrame')
+
+    // A hoc layer wraps the owner content; its example must keep rendering it.
+    const frame = entries.find(entry => entry.key === 'conversation.hero.frame')
+    expect(frame?.replaceRisk).toBe('wraps-owner-content')
+    expect(frame?.example).toContain('({ children }) => React.createElement(\'div\', null, children)')
     expect(entries.find(entry => entry.key === 'conversation.session')?.declaredBy)
       .toContain("factory 'conversation.content' (client-ui-conversation)")
     const tool = entries.find(entry => entry.key === 'tool.call.toolview')!

@@ -14,6 +14,22 @@ Status: proposed
 
 保留轻量的 VS Code Extension Host 和带编辑器专用布局的嵌入式 DSH Client。默认每个规范化 Harness 主目录只有一个共享 Desktop profile 后端，两端均可通过共享配置文件运行器启动它；隔离模式仅作为显式选择保留。DSH 负责提供方配置、凭据、对话、权限及执行。首先验证 Windows 本地工作区分发；其他操作系统和远程工作区需要独立里程碑。
 
+### RC2 适配 — 2026-11-12
+
+已拉取官方 `master`，本地 `master` 快进同步 923 个可达提交。最新公开 RC 为 [dsh-v0.2.2-rc.2](https://github.com/deepseek-ai/deepseek-harness/releases/tag/dsh-v0.2.2-rc.2)，发布于 2026-11-11 11:33 UTC。RC2 比 RC1 增加 1,568 个可达提交，涉及 4,645 个文件变化。最新公开 Alpha 为 `dsh-v0.2.2-alpha.3`。
+
+RC 开发线以扩展 `0.0.2-rc.4` 适配 DSH `0.2.2-rc.2`，通过向前合并官方发行版集成。Alpha 开发线以扩展 `0.0.2-alpha.3` 适配 DSH `0.2.2-alpha.3`。
+
+RC2 增加多层具名子代理、按会话启用的团队模式、工作树/GitHub 审阅操作、更早历史加载、继续生成、可配置模型重试、掩码凭据编辑及更广的粘贴路由。菜单使用 CSS anchor 与共享上下文菜单按钮。Office 转换及技能移入共享 bundle，通过 `DSH_PRIMARY_RUNTIME` 选择内置或用户 Python 资源。会话追加包装器、终端控制器、账号通知及工具错误消费者需要检查迁移。该发行还修复重复接收输入、聊天刷新恢复、认证信息积累及取消清理。
+
+| 阶段 | 适配与验证 | 状态 |
+|---|---|---|
+| R1 — 基线 | 合并 RC2 标签，处理共享后台及菜单变化，更新四个 fork 包版本、扩展元数据和依赖锁文件。 | 已集成，待检查 |
+| R2 — 行为 | 构建 Host 与 Client，检查组合测试类型，执行定向原生传输、共享审批、提供方/迁移及菜单回归，再验证编辑器布局和真实模型恢复。 | 待执行 |
+| R3 — 分发 | 从已提交源码构建 Windows VSIX，验证打包依赖闭包，在隔离的 VS Code 配置中安装，并扫描源码、自有历史及完整归档中的敏感数据。 | 待执行 |
+
+适配后的源码及归档通过检查后记录验收证据。保留已有会话代际，匹配的 RC2 原生客户端共享前先升级 Harness 主目录副本。[Office 迁移](../../../../docs/upgrade-guide/v0.2.2-alpha.3/office-operation-tools/guide.zh.md)、[终端变化](../../../../docs/upgrade-guide/v0.2.2-rc.1/terminal-bundle-sidebar-backend/guide.zh.md)及[会话追加重载](../../../../docs/upgrade-guide/v0.2.2-rc.1/session-append-overloads/guide.zh.md)说明相关集成变化。
+
 ### RC 适配与验收 — 2026-11-06
 
 已拉取官方 `master`，并将本地 `master` 快进同步，较上轮检查增加 260 个可达提交。最新公开 RC 为 [dsh-v0.2.2-rc.1](https://github.com/deepseek-ai/deepseek-harness/releases/tag/dsh-v0.2.2-rc.1)，发布于 2026-11-04 13:07 UTC。最新公开 Alpha 仍为 [dsh-v0.2.2-alpha.3](https://github.com/deepseek-ai/deepseek-harness/releases/tag/dsh-v0.2.2-alpha.3)。直接比较发现恰好 387 个包清单变化，每个仅修改版本字段。RC1 晋级 Alpha3 的实现，包含 Cordis 4.1.0 和 Loader 1.1.0。
