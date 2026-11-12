@@ -42,7 +42,8 @@ export async function runCompatibilityCheck({ root, workspace, evaluate, request
   const send = async text => {
     await waitFor(() => evaluate('return root?.querySelector("[data-composer-input]")?.getAttribute("contenteditable") === "true"'))
     await evaluate('root.querySelector("[data-composer-input]").focus()')
-    await typeText(request, text)
+    await typeText({ request, evaluate }, text)
+    await waitFor(() => evaluate(`return root.querySelector('[data-composer-input]').textContent.includes(${JSON.stringify(text)})`))
     await key('Enter')
     await waitFor(() => evaluate(`return [...root.querySelectorAll('[data-user-message]')].some(node => node.textContent.includes(${JSON.stringify(text)}))`))
   }

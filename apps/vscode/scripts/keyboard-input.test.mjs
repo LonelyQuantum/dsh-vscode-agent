@@ -1,46 +1,66 @@
-/** Fixture entry retains native key transitions and bounds protocol traffic for large drafts. */
+/** Fixture input preserves native typing and admits complete large pastes. */
 import { strict as assert } from 'node:assert'
 import { it } from 'node:test'
 import { typeText } from './keyboard-input.mjs'
 
-it('keeps Unicode characters intact around the middle text commit', async () => {
+it('releases each printable Unicode key before typing the next', async () => {
   const events = []
-  await typeText(async (method, event) => { events.push({ method, ...event }) }, 'A\u4e2d\u{1f642}')
-  assert.deepEqual(events, [
-    { method: 'Input.dispatchKeyEvent', type: 'keyDown', key: 'A', text: 'A', modifiers: 0 },
-    { method: 'Input.dispatchKeyEvent', type: 'keyUp', key: 'A', modifiers: 0 },
-    { method: 'Input.insertText', text: '\u4e2d' },
-    { method: 'Input.dispatchKeyEvent', type: 'keyDown', key: '\u{1f642}', text: '\u{1f642}', modifiers: 0 },
-    { method: 'Input.dispatchKeyEvent', type: 'keyUp', key: '\u{1f642}', modifiers: 0 },
-  ])
-})
-
-it('types two Unicode characters without an empty middle commit', async () => {
-  const events = []
-  await typeText(async (method, event) => { events.push({ method, ...event }) }, '\u{1f642}\u4e2d')
-  assert.deepEqual(events, ['\u{1f642}', '\u4e2d'].flatMap(key => [
+  const request = async (method, event) => { events.push({ method, ...event }) }
+  await typeText({ request }, 'A\u4e2d\u{1f642}')
+  assert.deepEqual(events, [...'A\u4e2d\u{1f642}'].flatMap(key => [
     { method: 'Input.dispatchKeyEvent', type: 'keyDown', key, text: key, modifiers: 0 },
     { method: 'Input.dispatchKeyEvent', type: 'keyUp', key, modifiers: 0 },
   ]))
 })
 
-it('releases a single character without an empty commit', async () => {
-  const events = []
-  await typeText(async (method, event) => { events.push({ method, ...event }) }, 'A')
-  assert.deepEqual(events, [
-    { method: 'Input.dispatchKeyEvent', type: 'keyDown', key: 'A', text: 'A', modifiers: 0 },
-    { method: 'Input.dispatchKeyEvent', type: 'keyUp', key: 'A', modifiers: 0 },
-  ])
-})
-
 it('leaves an empty fixture write-free', async () => {
-  await typeText(async () => { assert.fail('Empty text must send no input') }, '')
+  await typeText({ request: async () => { assert.fail('Empty text must send no input') } }, '')
 })
 
-it('bounds a large draft to five protocol calls', async () => {
-  const text = 'Large fixture\n'.repeat(12_000)
-  const events = []
-  await typeText(async (method, event) => { events.push({ method, ...event }) }, text)
-  assert.equal(events.length, 5)
-  assert.deepEqual(events[2], { method: 'Input.insertText', text: text.slice(1, -1) })
+function pasteFixture(handled = true) {
+  let pasted
+  let evaluations = 0
+  class Transfer {
+    setData(type, text) { assert.equal(type, 'text/plain'); this.text = text }
+    getData(type) { assert.equal(type, 'text/plain'); return this.text }
+  }
+  class Paste {
+    constructor(type, options) {
+      assert.equal(type, 'paste')
+      Object.assign(this, options)
+      this.defaultPrevented = false
+    }
+    preventDefault() { this.defaultPrevented = true }
+  }
+  const input = { getAttribute: () => 'true', dispatchEvent: event => {
+    pasted = event.clipboardData.getData('text/plain')
+    if (handled) event.preventDefault()
+  } }
+  const evaluate = async body => {
+    evaluations++
+    return new Function('root', 'doc', body)({ querySelector: () => input }, { defaultView: { DataTransfer: Transfer, ClipboardEvent: Paste } })
+  }
+  return { evaluate, pasted: () => pasted, evaluations: () => evaluations }
+}
+
+it('pastes complete large Unicode and multiline drafts with one DOM operation', async () => {
+  const text = 'Large fixture\n\u4e2d\u{1f642}\n'.repeat(12_000)
+  const fixture = pasteFixture()
+  let protocolCalls = 0
+  await typeText({ request: async () => { protocolCalls++ }, evaluate: fixture.evaluate }, text)
+  assert.equal(protocolCalls, 0)
+  assert.equal(fixture.evaluations(), 1)
+  assert.equal(fixture.pasted(), text)
+})
+
+it('reports an unhandled large paste', async () => {
+  const fixture = pasteFixture(false)
+  await assert.rejects(typeText({ evaluate: fixture.evaluate }, 'fixture'.repeat(1000)), /did not handle the fixture paste/)
+})
+
+it('keeps short fixtures on the keyboard when a paste evaluator is available', async () => {
+  const calls = []
+  await typeText({ request: async (method, event) => { calls.push({ method, ...event }) },
+    evaluate: async () => { assert.fail('Short fixtures must exercise native keys') } }, 'A')
+  assert.equal(calls.length, 2)
 })
