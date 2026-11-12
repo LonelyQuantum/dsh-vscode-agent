@@ -34,7 +34,7 @@ export async function runFaultChecks({ root, workspace, evaluate, request, conte
     phase = 'focus editable composer'
     await waitFor(() => evaluate("return doc.activeElement === root.querySelector('[data-composer-input]')"))
     phase = 'insert draft through keyboard transport'
-    await typeText(request, text)
+    await typeText({ request, evaluate }, text)
     try {
       await waitFor(() => evaluate(`return root.querySelector('[data-composer-input]').textContent.includes(${JSON.stringify(text)})`))
     } catch (error) {
@@ -107,7 +107,7 @@ export async function runFaultChecks({ root, workspace, evaluate, request, conte
     const selected = await evaluate('return doc.defaultView.__DSH_VSCODE__.lastSession()')
     const before = await evaluate("return [...root.querySelectorAll('[data-user-message]')].map(message => message.textContent)")
     await evaluate("root.querySelector('[data-composer-input]').focus()")
-    await typeText(request, 'UNSENT_RECONNECT_DRAFT')
+    await typeText({ request, evaluate }, 'UNSENT_RECONNECT_DRAFT')
     phase = 'close live Gateway socket'
     assert.equal(await instances('WebSocket', `const open = this.filter(socket => socket.readyState === 1);
       for (const socket of open) socket.close(); return open.length`), 1)

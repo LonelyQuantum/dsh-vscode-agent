@@ -18,14 +18,14 @@ export async function runEditorUxCheck({ evaluate, request, waitFor }) {
     && root.querySelector('nav[aria-label="All conversations"]')
     && root.querySelector('[data-composer-input]')?.getAttribute('contenteditable') === 'true'`))
   await evaluate('root.querySelector("[data-composer-input]").focus()')
-  await typeText(request, 'editor draft')
+  await typeText({ request, evaluate }, 'editor draft')
   const markup = await evaluate('return root.querySelector("[data-composer-input]").innerHTML')
   for (const modifiers of [1, 3, 5, 6, 10, 12]) {
     await key('Enter', modifiers)
     assert.equal(await evaluate('return root.querySelector("[data-composer-input]").innerHTML'), markup)
   }
   await key('Enter', 8, '\r')
-  await typeText(request, 'second line')
+  await typeText({ request, evaluate }, 'second line')
   const draft = await evaluate('return root.querySelector("[data-composer-input]").innerText')
   assert.equal(draft, 'editor draft\nsecond line')
   await evaluate(`root.querySelector('[data-composer-input]').dispatchEvent(new doc.defaultView.KeyboardEvent('keydown',
@@ -59,7 +59,7 @@ export async function runEditorUxCheck({ evaluate, request, waitFor }) {
   await request('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Backspace', code: 'Backspace', windowsVirtualKeyCode: 8 })
   await request('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Backspace', code: 'Backspace', windowsVirtualKeyCode: 8 })
   assert.equal(await evaluate('return root.querySelector("[data-composer-input]").textContent'), '')
-  await typeText(request, 'Typed after deletion')
+  await typeText({ request, evaluate }, 'Typed after deletion')
   assert.equal(await evaluate('return root.querySelector("[data-composer-input]").textContent'), 'Typed after deletion')
   console.log('VSCODE_TYPED_INPUT_AFTER_DELETE_OK')
   console.log('VSCODE_EDITOR_UX_OK ' + JSON.stringify({ keyboard: true, conversationList: true, fileMenu: true, captureFocus: true, submitted: 0 }))
