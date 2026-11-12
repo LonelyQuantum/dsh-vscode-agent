@@ -16,7 +16,7 @@ Keep a thin VS Code Extension Host and an embedded DSH Client with an editor-spe
 
 ### RC2 adaptation — 2026-11-12
 
-Official `master` is fetched and local `master` is fast-forwarded by 923 reachable commits. The latest public RC is [dsh-v0.2.2-rc.2](https://github.com/deepseek-ai/deepseek-harness/releases/tag/dsh-v0.2.2-rc.2), published on 2026-11-11 at 11:33 UTC. RC2 adds 1,568 reachable commits and changes 4,645 files relative to RC1. The latest public Alpha is `dsh-v0.2.2-alpha.3`.
+Official `master` is fetched and local `master` is fast-forwarded by 923 reachable commits. The latest public RC at this check is [dsh-v0.2.2-rc.2](https://github.com/deepseek-ai/deepseek-harness/releases/tag/dsh-v0.2.2-rc.2), published on 2026-11-11 at 11:33 UTC. RC2 adds 1,568 reachable commits and changes 4,645 files relative to RC1. The latest public Alpha is `dsh-v0.2.2-alpha.3`. The fetched mainline has a separate 528-file difference from RC2, including Windows UI Automation and export/test-helper changes, for review at the next release-based adaptation.
 
 The RC development line targets DSH `0.2.2-rc.2` and extension `0.0.2-rc.4`. Integration merges the official release forward. The Alpha development line targets DSH `0.2.2-alpha.3` and extension `0.0.2-alpha.3`.
 
@@ -24,11 +24,17 @@ RC2 adds nested named subagents, per-Session team mode, worktree/GitHub review a
 
 | Phase | Adaptation and verification | Status |
 |---|---|---|
-| R1 — Baseline | Merge the RC2 tag, resolve shared-host and menu changes, update the four fork package versions, extension metadata and dependency lockfile. | Integrated, checks pending |
-| R2 — Behavior | Build Host and Client faces, check aggregate test types, run focused native transport, shared approvals, provider/migration and menu regressions, then validate the editor layout and live recovery. | Pending |
-| R3 — Distribution | Build a Windows VSIX from committed source, verify the packaged dependency closure, install it in isolated VS Code profiles and scan source, own history and the complete archive for sensitive data. | Pending |
+| R1 — Baseline | Merge the RC2 tag, resolve shared-host and menu changes, update the four fork package versions, extension metadata and dependency lockfile. | Complete |
+| R2 — Behavior | Build Host and Client faces, check aggregate test types, run focused native transport, shared approvals, provider/migration and menu regressions, then validate the editor layout and live recovery. | Complete for Windows local workspaces |
+| R3 — Distribution | Build a Windows VSIX from committed source, verify the packaged dependency closure, install it in isolated VS Code profiles and scan source, own history and the complete archive for sensitive data. | Complete for the artifact below |
 
-Qualification evidence is recorded after the adapted source and archive pass their checks. Existing Session generations are retained. Upgrade a copied Harness home before sharing it between matching RC2 native clients. [Office migration](../../../../docs/upgrade-guide/v0.2.2-alpha.3/office-operation-tools/guide.md), [terminal changes](../../../../docs/upgrade-guide/v0.2.2-rc.1/terminal-bundle-sidebar-backend/guide.md) and [Session append overloads](../../../../docs/upgrade-guide/v0.2.2-rc.1/session-append-overloads/guide.md) identify the relevant integration changes.
+The focused source selection verifies 604 distinct tests across 42 files, including the repaired context-menu factory fixture and 46 Auto review tests. Six shared-backend files pass eleven tests against source and eleven against the packaged runtime. Clean construction passes eight artifact checks and both aggregate compiler checks. Full lint passes with the existing unused-disable warning in the experimental COT translation package. All 43 documentation checks, workspace constraints, generated aliases and catalogs, and the published dependency policy for 97 packages pass.
+
+The Windows x64 archive is `dsh-vscode-agent-0.0.2-rc.4-dsh-0.2.2-rc.2-win32-x64.vsix`, with 230,343,922 bytes, 30,685 entries and SHA-256 `ea23899480a57dc2ebf5de06b3cf2b9cfc162338bc67eccd9b23056fbdb4df4a`. Source, own-history and complete decompressed-archive scans report no sensitive-data findings. Windows VS Code 1.142.0 isolated installations cover ten groups of scenarios, including first setup, native UX, security, Workspace Trust, real-model context/queue/steering/cancellation, approval/diff/questions, faults, migration, Auto fallback and automatic compaction. Other operating systems and remote workspaces require their own qualification.
+
+The initial compaction run exhausts its editor lifetime while entering a 137,749-character fixture through per-character protocol calls. A subsequent raw bulk-input comparison retains only 100 characters, confirmed in both editor state and durable input. Short fixtures now use native keys, and fixtures longer than 4096 UTF-16 code units use the composer's paste event. Submission waits for complete composer text. Sixteen harness unit tests pass, with a negative control exposing 408,000 protocol calls in the old large-Unicode path. The same archive passes complete automatic compaction and restoration after the harness correction, and the final native paused-timer deletion/typing regression passes. Original failed runs are retained separately from corrected qualification. Alpha receives the portable harness correction and passes the same sixteen unit tests.
+
+Existing Session generations are retained. Upgrade a copied Harness home before sharing it between matching RC2 native clients. [Office migration](../../../../docs/upgrade-guide/v0.2.2-alpha.3/office-operation-tools/guide.md), [terminal changes](../../../../docs/upgrade-guide/v0.2.2-rc.1/terminal-bundle-sidebar-backend/guide.md), [Session append overloads](../../../../docs/upgrade-guide/v0.2.2-rc.1/session-append-overloads/guide.md) and [search billing](../../../../docs/upgrade-guide/v0.2.2-rc.1/web-search-billing/guide.md) identify the relevant integration changes.
 
 ### RC adaptation and qualification — 2026-11-06
 

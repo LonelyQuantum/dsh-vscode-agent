@@ -16,7 +16,7 @@ Status: proposed
 
 ### RC2 适配 — 2026-11-12
 
-已拉取官方 `master`，本地 `master` 快进同步 923 个可达提交。最新公开 RC 为 [dsh-v0.2.2-rc.2](https://github.com/deepseek-ai/deepseek-harness/releases/tag/dsh-v0.2.2-rc.2)，发布于 2026-11-11 11:33 UTC。RC2 比 RC1 增加 1,568 个可达提交，涉及 4,645 个文件变化。最新公开 Alpha 为 `dsh-v0.2.2-alpha.3`。
+已拉取官方 `master`，本地 `master` 快进同步 923 个可达提交。本次检查时最新公开 RC 为 [dsh-v0.2.2-rc.2](https://github.com/deepseek-ai/deepseek-harness/releases/tag/dsh-v0.2.2-rc.2)，发布于 2026-11-11 11:33 UTC。RC2 比 RC1 增加 1,568 个可达提交，涉及 4,645 个文件变化。最新公开 Alpha 为 `dsh-v0.2.2-alpha.3`。本次拉取的主线与 RC2 另有 528 个文件的差异，包括 Windows UI Automation 及导出/测试辅助代码变化，纳入下一轮基于发行版的适配检查。
 
 RC 开发线以扩展 `0.0.2-rc.4` 适配 DSH `0.2.2-rc.2`，通过向前合并官方发行版集成。Alpha 开发线以扩展 `0.0.2-alpha.3` 适配 DSH `0.2.2-alpha.3`。
 
@@ -24,11 +24,17 @@ RC2 增加多层具名子代理、按会话启用的团队模式、工作树/Git
 
 | 阶段 | 适配与验证 | 状态 |
 |---|---|---|
-| R1 — 基线 | 合并 RC2 标签，处理共享后台及菜单变化，更新四个 fork 包版本、扩展元数据和依赖锁文件。 | 已集成，待检查 |
-| R2 — 行为 | 构建 Host 与 Client，检查组合测试类型，执行定向原生传输、共享审批、提供方/迁移及菜单回归，再验证编辑器布局和真实模型恢复。 | 待执行 |
-| R3 — 分发 | 从已提交源码构建 Windows VSIX，验证打包依赖闭包，在隔离的 VS Code 配置中安装，并扫描源码、自有历史及完整归档中的敏感数据。 | 待执行 |
+| R1 — 基线 | 合并 RC2 标签，处理共享后台及菜单变化，更新四个 fork 包版本、扩展元数据和依赖锁文件。 | 完成 |
+| R2 — 行为 | 构建 Host 与 Client，检查组合测试类型，执行定向原生传输、共享审批、提供方/迁移及菜单回归，再验证编辑器布局和真实模型恢复。 | Windows 本地工作区范围完成 |
+| R3 — 分发 | 从已提交源码构建 Windows VSIX，验证打包依赖闭包，在隔离的 VS Code 配置中安装，并扫描源码、自有历史及完整归档中的敏感数据。 | 下述产物验收完成 |
 
-适配后的源码及归档通过检查后记录验收证据。保留已有会话代际，匹配的 RC2 原生客户端共享前先升级 Harness 主目录副本。[Office 迁移](../../../../docs/upgrade-guide/v0.2.2-alpha.3/office-operation-tools/guide.zh.md)、[终端变化](../../../../docs/upgrade-guide/v0.2.2-rc.1/terminal-bundle-sidebar-backend/guide.zh.md)及[会话追加重载](../../../../docs/upgrade-guide/v0.2.2-rc.1/session-append-overloads/guide.zh.md)说明相关集成变化。
+定向源码选择验证 42 个文件中的 604 项独立测试，包含已修复的上下文菜单工厂夹具及 46 项 Auto 审查测试。六个共享后台文件分别在源码和打包运行时上通过十一项测试。干净构建通过八项产物检查及两项组合编译检查。全量 lint 通过，experimental COT translation 包存在已有的 unused-disable 警告。全部 43 项文档检查、工作区约束、生成别名与目录，以及 97 个包的发布依赖策略检查通过。
+
+Windows x64 归档为 `dsh-vscode-agent-0.0.2-rc.4-dsh-0.2.2-rc.2-win32-x64.vsix`，包含 230,343,922 字节、30,685 个条目，SHA-256 为 `ea23899480a57dc2ebf5de06b3cf2b9cfc162338bc67eccd9b23056fbdb4df4a`。源码、自有历史及完整解压归档扫描均未发现敏感数据。Windows VS Code 1.142.0 的隔离安装覆盖十组场景，包括首次配置、原生 UX、安全、Workspace Trust、真实模型上下文/队列/steering/取消、审批/diff/反问、故障、迁移、Auto 回退及自动压缩。其他操作系统与远程工作区需要各自验收。
+
+首次压缩运行使用逐字符协议调用输入 137,749 字符夹具，耗尽编辑器生命周期。之后的原始批量输入对照只保留了 100 字符，编辑器状态及持久化输入均确认了该结果。短夹具现使用原生按键，超过 4096 个 UTF-16 代码单元的夹具使用输入框的粘贴事件，提交前等待完整输入框文本。十六项验收驱动单元测试通过，负对照揭示旧实现对大型 Unicode 输入发出 408,000 次协议调用。修正验收驱动后，同一归档通过完整自动压缩及恢复，最终原生暂停定时器删除/输入回归也通过。原始失败运行与修正后的验收分别保留。Alpha 已同步可移植的验收驱动修复，并通过相同的十六项单元测试。
+
+保留已有会话代际，匹配的 RC2 原生客户端共享前先升级 Harness 主目录副本。[Office 迁移](../../../../docs/upgrade-guide/v0.2.2-alpha.3/office-operation-tools/guide.zh.md)、[终端变化](../../../../docs/upgrade-guide/v0.2.2-rc.1/terminal-bundle-sidebar-backend/guide.zh.md)、[会话追加重载](../../../../docs/upgrade-guide/v0.2.2-rc.1/session-append-overloads/guide.zh.md)及[搜索计费](../../../../docs/upgrade-guide/v0.2.2-rc.1/web-search-billing/guide.zh.md)说明相关集成变化。
 
 ### RC 适配与验收 — 2026-11-06
 
