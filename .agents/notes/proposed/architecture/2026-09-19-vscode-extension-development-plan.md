@@ -14,6 +14,20 @@ Maintain separate alpha and RC development lines, initially targeting official `
 
 Keep a thin VS Code Extension Host and an embedded DSH Client with an editor-specific layout. Default to one shared Desktop-profile backend per canonical Harness home, started by either native client through the shared profile runner; retain isolated mode only as an explicit choice. DSH owns provider configuration, credentials, conversations, permissions, and execution. Qualify Windows local-workspace distribution first; additional operating systems and remote workspaces require separate milestones.
 
+### RC3 adaptation — 2026-11-15
+
+The RC line targets official [dsh-v0.2.2-rc.3](https://github.com/deepseek-ai/deepseek-harness/releases/tag/dsh-v0.2.2-rc.3), published on 2026-11-13, and extension `0.0.2-rc.5`. The release adds six reachable commits over RC2: experimental DeepSeek chat import, shared Workspace picker and sidebar extensions, Windows Desktop restart handling, CI download changes and release metadata. Local `master` mirrors fetched `upstream/master`. Alpha retains DSH `0.2.2-alpha.3` and extension `0.0.2-alpha.3`.
+
+| Phase | Work and required evidence | Status |
+|---|---|---|
+| R1 — Integrate | Merge the official RC3 tag forward, retain editor-specific contributions in generated catalogs, advance four fork package versions and extension metadata, and install the frozen lockfile. | Complete |
+| R2 — Verify | Check the import parser/upload/resume composition, Workspace picker and sidebar consumers, editor and shared-runtime regressions, artifact construction and aggregate types. | Complete for the source checks below |
+| R3 — Install | Package committed source, inspect the production closure and complete archive, exercise isolated editor startup/UX and real-model interactions/recovery, then install the verified archive in normal VS Code. | Pending |
+
+DeepSeek chat import is an optional upstream bundle rather than a new default dependency. Its action belongs to the Desktop/Web sidebar. The editor retains its conversation layout and reads imported Sessions through the shared backend; it does not expose that sidebar action. The Windows Desktop updater fix does not replace VS Code's VSIX installation mechanism. Preserve each channel's Harness home and share only matching runtimes.
+
+Source qualification passes 1,128 tests across 71 files, sixteen harness tests, eight artifact checks, both aggregate compiler checks and eleven shared-backend scenarios. The first cross-client approval attempt cannot locate Chromium; the corrected invocation uses the installed Edge channel and passes. The optional import browser case completes import, rendering and continued conversation, but its final persisted replay comparison fails on Windows. A separate comparison identifies exactly one changed skill-catalog event: the platform-only `diagnose-windows-sandbox-acl` entry. Removing only that entry in the diagnostic makes the compared event equal. The original replay remains a recorded failure; no committed Session generation or product behavior is rewritten to suppress it.
+
 ### RC2 adaptation — 2026-11-12
 
 Official `master` is fetched and local `master` is fast-forwarded by 923 reachable commits. The latest public RC at this check is [dsh-v0.2.2-rc.2](https://github.com/deepseek-ai/deepseek-harness/releases/tag/dsh-v0.2.2-rc.2), published on 2026-11-11 at 11:33 UTC. RC2 adds 1,568 reachable commits and changes 4,645 files relative to RC1. The latest public Alpha is `dsh-v0.2.2-alpha.3`. The fetched mainline has a separate 528-file difference from RC2, including Windows UI Automation and export/test-helper changes, for review at the next release-based adaptation.
