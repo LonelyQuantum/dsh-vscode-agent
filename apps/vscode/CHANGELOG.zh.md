@@ -4,6 +4,8 @@
 
 ## 未发布
 
+- 以扩展 `0.0.2-rc.6` 将 RC 线适配到 DSH `0.2.2-rc.4`。DeepSeek 内容拒答保留拒答原因和 token 用量。Desktop LiveShare 恢复启动隧道进程。
+
 - 以扩展 `0.0.2-rc.5` 将 RC 线适配到 DSH `0.2.2-rc.3`，共享导入的会话并保留编辑器布局。DeepSeek 会话导入仍为可选功能，使用匹配版本 Desktop/Web 的入口。
 
 - 以扩展 `0.0.2-rc.4` 将 RC 线适配到 DSH `0.2.2-rc.2`，包含 CSS anchor 菜单及共享 bundle 的 Office 启动。

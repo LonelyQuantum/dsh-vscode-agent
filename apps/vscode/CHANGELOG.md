@@ -4,6 +4,8 @@ English | [中文](CHANGELOG.zh.md)
 
 ## Unreleased
 
+- Adapt the RC line to DSH `0.2.2-rc.4` as extension `0.0.2-rc.6`. DeepSeek content refusals retain their explanation and token usage. Desktop LiveShare can start its tunnel worker again.
+
 - Adapt the RC line to DSH `0.2.2-rc.3` as extension `0.0.2-rc.5`, retaining shared imported Sessions and the existing editor layout. DeepSeek chat import remains optional and uses the matching Desktop/Web entry point.
 
 - Adapt the RC line to DSH `0.2.2-rc.2` as extension `0.0.2-rc.4`, including CSS-anchored menus and shared-bundle Office startup.

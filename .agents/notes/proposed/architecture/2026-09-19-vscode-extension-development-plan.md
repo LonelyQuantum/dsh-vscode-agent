@@ -14,6 +14,14 @@ Maintain separate alpha and RC development lines, initially targeting official `
 
 Keep a thin VS Code Extension Host and an embedded DSH Client with an editor-specific layout. Default to one shared Desktop-profile backend per canonical Harness home, started by either native client through the shared profile runner; retain isolated mode only as an explicit choice. DSH owns provider configuration, credentials, conversations, permissions, and execution. Qualify Windows local-workspace distribution first; additional operating systems and remote workspaces require separate milestones.
 
+### RC4 adaptation — 2026-11-18
+
+The RC line merges forward to official [dsh-v0.2.2-rc.4](https://github.com/deepseek-ai/deepseek-harness/releases/tag/dsh-v0.2.2-rc.4) as extension `0.0.2-rc.6`. Local `master` fast-forwards to the official mainline, which has 807 additional reachable commits. RC4 adds eight reachable commits over RC3.
+
+DeepSeek Messages now reports `CONTENT_REFUSED` with the provider's explanation when supplied and preserves billed token usage. The [upgrade guide](../../../../docs/upgrade-guide/v0.2.2-rc.3/deepseek-refusal-code/guide.md) applies to consumers that classify LLM errors by code. The editor uses the shared Conversation error display. RC4 also restores Desktop LiveShare tunnel startup in Electron's Node mode.
+
+Verify the DeepSeek adapter, recorded refusal, Desktop tunnel launch arguments, editor and shared runtime, and the packaged Windows extension. Use an isolated VS Code profile for acceptance before replacing the normal installation.
+
 ### RC3 adaptation — 2026-11-15
 
 The RC line targets official [dsh-v0.2.2-rc.3](https://github.com/deepseek-ai/deepseek-harness/releases/tag/dsh-v0.2.2-rc.3), published on 2026-11-13, and extension `0.0.2-rc.5`. The release adds six reachable commits over RC2: experimental DeepSeek chat import, shared Workspace picker and sidebar extensions, Windows Desktop restart handling, CI download changes and release metadata. Local `master` mirrors fetched `upstream/master`. Alpha retains DSH `0.2.2-alpha.3` and extension `0.0.2-alpha.3`.

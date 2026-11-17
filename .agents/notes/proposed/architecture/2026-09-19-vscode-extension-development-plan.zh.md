@@ -14,6 +14,14 @@ Status: proposed
 
 保留轻量的 VS Code Extension Host 和带编辑器专用布局的嵌入式 DSH Client。默认每个规范化 Harness 主目录只有一个共享 Desktop profile 后端，两端均可通过共享配置文件运行器启动它；隔离模式仅作为显式选择保留。DSH 负责提供方配置、凭据、对话、权限及执行。首先验证 Windows 本地工作区分发；其他操作系统和远程工作区需要独立里程碑。
 
+### RC4 适配 — 2026-11-18
+
+RC 线向前合并至官方 [dsh-v0.2.2-rc.4](https://github.com/deepseek-ai/deepseek-harness/releases/tag/dsh-v0.2.2-rc.4)，扩展版本为 `0.0.2-rc.6`。本地 `master` 快进至官方主线，新增 807 个可达提交。RC4 相比 RC3 增加八个可达提交。
+
+DeepSeek Messages 现以 `CONTENT_REFUSED` 报告内容拒答，保留提供方给出的解释和已计费用量。[升级指南](../../../../docs/upgrade-guide/v0.2.2-rc.3/deepseek-refusal-code/guide.zh.md)适用于按错误码分类 LLM 错误的消费者。编辑器使用共享对话组件显示错误。RC4 还恢复了 Electron Node 模式下的 Desktop LiveShare 隧道启动。
+
+验证 DeepSeek 适配器、拒答录制回放、Desktop 隧道启动参数、编辑器与共享运行时以及 Windows 扩展产物。使用隔离 VS Code 配置验收后替换日常安装。
+
 ### RC3 适配 — 2026-11-15
 
 RC 线以扩展 `0.0.2-rc.5` 适配官方 [dsh-v0.2.2-rc.3](https://github.com/deepseek-ai/deepseek-harness/releases/tag/dsh-v0.2.2-rc.3)，该版发布于 2026-11-13。相对 RC2 新增六个可达提交：实验性 DeepSeek 会话导入、共享工作区选择器与侧栏扩展、Windows Desktop 重启处理、CI 下载调整及发行元数据。本地 `master` 镜像已拉取的 `upstream/master`。Alpha 保留 DSH `0.2.2-alpha.3` 和扩展 `0.0.2-alpha.3`。
