@@ -20,7 +20,9 @@ The RC line merges forward to official [dsh-v0.2.2-rc.4](https://github.com/deep
 
 DeepSeek Messages now reports `CONTENT_REFUSED` with the provider's explanation when supplied and preserves billed token usage. The [upgrade guide](../../../../docs/upgrade-guide/v0.2.2-rc.3/deepseek-refusal-code/guide.md) applies to consumers that classify LLM errors by code. The editor uses the shared Conversation error display. RC4 also restores Desktop LiveShare tunnel startup in Electron's Node mode.
 
-Verify the DeepSeek adapter, recorded refusal, Desktop tunnel launch arguments, editor and shared runtime, and the packaged Windows extension. Use an isolated VS Code profile for acceptance before replacing the normal installation.
+The build passes eight artifact checks and both aggregate type checks. Fifty-seven source test files pass 894 tests, including DeepSeek refusal handling and LiveShare worker launch arguments. The Windows headless refusal replay fails its final snapshot comparison on two escaped temporary working-directory paths. A separate comparison substituting only those paths makes each observed line match its expected line. The upstream fixture and replay code retain their original contents.
+
+The Windows x64 archive is `dsh-vscode-agent-0.0.2-rc.6-dsh-0.2.2-rc.4-win32-x64.vsix` with 230,493,686 bytes and SHA-256 `b42db2dfe25795350cb613e74d2809612f0703512e42f3ecd994747765dc1b05`. The scan of source, own history and all 30,741 archive entries reports no sensitive-data findings. Packaged shared provider and approval tests pass, as do isolated VS Code startup, crash recovery and real-model interactions. The normal installation selects extension `0.0.2-rc.6` with DSH `0.2.2-rc.4` and matches the tested archive for the extension entry, runtime record and shared Host client.
 
 ### RC3 adaptation — 2026-11-15
 

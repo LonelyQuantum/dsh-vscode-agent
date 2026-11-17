@@ -20,7 +20,9 @@ RC 线向前合并至官方 [dsh-v0.2.2-rc.4](https://github.com/deepseek-ai/dee
 
 DeepSeek Messages 现以 `CONTENT_REFUSED` 报告内容拒答，保留提供方给出的解释和已计费用量。[升级指南](../../../../docs/upgrade-guide/v0.2.2-rc.3/deepseek-refusal-code/guide.zh.md)适用于按错误码分类 LLM 错误的消费者。编辑器使用共享对话组件显示错误。RC4 还恢复了 Electron Node 模式下的 Desktop LiveShare 隧道启动。
 
-验证 DeepSeek 适配器、拒答录制回放、Desktop 隧道启动参数、编辑器与共享运行时以及 Windows 扩展产物。使用隔离 VS Code 配置验收后替换日常安装。
+构建通过八项产物检查和两组聚合类型检查。57 个源码测试文件中的 894 项测试通过，覆盖 DeepSeek 拒答处理和 LiveShare 子进程启动参数。Windows 无界面拒答回放的最终快照比较在两处转义的临时工作目录路径上失败。独立比较仅替换这两处路径后结果一致。上游夹具和回放代码保留原有内容。
+
+Windows x64 归档为 `dsh-vscode-agent-0.0.2-rc.6-dsh-0.2.2-rc.4-win32-x64.vsix`，共 230,493,686 字节，SHA-256 为 `b42db2dfe25795350cb613e74d2809612f0703512e42f3ecd994747765dc1b05`。源码、自有历史及归档全部 30,741 个条目的扫描未发现敏感信息。打包版的共享提供方和审批测试通过，隔离 VS Code 的启动、崩溃恢复和真实模型交互也通过。日常安装选用扩展 `0.0.2-rc.6` 和 DSH `0.2.2-rc.4`，扩展入口、运行时记录及共享 Host 客户端与验收归档一致。
 
 ### RC3 适配 — 2026-11-15
 
