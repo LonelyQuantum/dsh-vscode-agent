@@ -14,6 +14,12 @@ Maintain separate alpha and RC development lines, initially targeting official `
 
 Keep a thin VS Code Extension Host and an embedded DSH Client with an editor-specific layout. Default to one shared Desktop-profile backend per canonical Harness home, started by either native client through the shared profile runner; retain isolated mode only as an explicit choice. DSH owns provider configuration, credentials, conversations, permissions, and execution. Qualify Windows local-workspace distribution first; additional operating systems and remote workspaces require separate milestones.
 
+### RC5 adaptation — 2026-11-19
+
+The RC line merges forward to official [dsh-v0.2.2-rc.5](https://github.com/deepseek-ai/deepseek-harness/releases/tag/dsh-v0.2.2-rc.5) as extension `0.0.2-rc.7`. Local `master` fast-forwards by 238 reachable commits. RC5 adds five reachable commits over RC4.
+
+The shared runtime selects DeepSeek server-side search for DeepSeek model routes and DeepSeek Search API for other routes when the user has not selected a provider. Server-side search uses model tokens without a per-search charge. The [search migration guide](../../../../docs/upgrade-guide/v0.2.2-rc.4/web-search-deepseek-model-default/guide.md) explains how to preserve a custom gateway's endpoint and credential. Search-specific settings belong to the shared Harness profile.
+
 ### RC4 adaptation — 2026-11-18
 
 The RC line merges forward to official [dsh-v0.2.2-rc.4](https://github.com/deepseek-ai/deepseek-harness/releases/tag/dsh-v0.2.2-rc.4) as extension `0.0.2-rc.6`. Local `master` fast-forwards to the official mainline, which has 807 additional reachable commits. RC4 adds eight reachable commits over RC3.

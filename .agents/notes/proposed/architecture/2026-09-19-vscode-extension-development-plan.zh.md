@@ -14,6 +14,12 @@ Status: proposed
 
 保留轻量的 VS Code Extension Host 和带编辑器专用布局的嵌入式 DSH Client。默认每个规范化 Harness 主目录只有一个共享 Desktop profile 后端，两端均可通过共享配置文件运行器启动它；隔离模式仅作为显式选择保留。DSH 负责提供方配置、凭据、对话、权限及执行。首先验证 Windows 本地工作区分发；其他操作系统和远程工作区需要独立里程碑。
 
+### RC5 适配 — 2026-11-19
+
+RC 线向前合并至官方 [dsh-v0.2.2-rc.5](https://github.com/deepseek-ai/deepseek-harness/releases/tag/dsh-v0.2.2-rc.5)，扩展版本为 `0.0.2-rc.7`。本地 `master` 快进 238 个可达提交。RC5 相比 RC4 增加五个可达提交。
+
+用户未指定搜索提供方时，共享运行时为 DeepSeek 模型路由选择 DeepSeek 服务端搜索，为其他路由选择 DeepSeek Search API。服务端搜索消耗模型 token，搜索本身不按次收费。[搜索迁移指南](../../../../docs/upgrade-guide/v0.2.2-rc.4/web-search-deepseek-model-default/guide.zh.md)说明如何保留自定义网关的地址和凭据。搜索专用设置归共享 Harness profile 管理。
+
 ### RC4 适配 — 2026-11-18
 
 RC 线向前合并至官方 [dsh-v0.2.2-rc.4](https://github.com/deepseek-ai/deepseek-harness/releases/tag/dsh-v0.2.2-rc.4)，扩展版本为 `0.0.2-rc.6`。本地 `master` 快进至官方主线，新增 807 个可达提交。RC4 相比 RC3 增加八个可达提交。
