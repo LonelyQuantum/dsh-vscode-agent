@@ -20,6 +20,10 @@ The RC line merges forward to official [dsh-v0.2.2-rc.5](https://github.com/deep
 
 The shared runtime selects DeepSeek server-side search for DeepSeek model routes and DeepSeek Search API for other routes when the user has not selected a provider. Server-side search uses model tokens without a per-search charge. The [search migration guide](../../../../docs/upgrade-guide/v0.2.2-rc.4/web-search-deepseek-model-default/guide.md) explains how to preserve a custom gateway's endpoint and credential. Search-specific settings belong to the shared Harness profile.
 
+Build and aggregate type checks pass, as do 646 tests across 23 files and all 43 documentation checks. The two search endpoint guidance replays reach final comparison on Windows. Their differences are temporary working-directory path escaping, the Windows ACL skill entry and the resulting event and message offsets. The recorded fixtures retain their original contents.
+
+The Windows x64 archive is `dsh-vscode-agent-0.0.2-rc.7-dsh-0.2.2-rc.5-win32-x64.vsix`, with 230,503,814 bytes and SHA-256 `84244ecff7d639b5dc92a7cb6cc63c446a52054c14151e761661c2a643bcad1b`. The scan of source, own history and all 30,743 archive entries reports no sensitive-data findings. Packaged shared provider and approval tests pass. The isolated VS Code installation passes startup, restart and crash recovery. The normal installation selects `0.0.2-rc.7` with DSH `0.2.2-rc.5`, and verified installed files match the tested archive.
+
 ### RC4 adaptation — 2026-11-18
 
 The RC line merges forward to official [dsh-v0.2.2-rc.4](https://github.com/deepseek-ai/deepseek-harness/releases/tag/dsh-v0.2.2-rc.4) as extension `0.0.2-rc.6`. Local `master` fast-forwards to the official mainline, which has 807 additional reachable commits. RC4 adds eight reachable commits over RC3.

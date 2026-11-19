@@ -20,6 +20,10 @@ RC 线向前合并至官方 [dsh-v0.2.2-rc.5](https://github.com/deepseek-ai/dee
 
 用户未指定搜索提供方时，共享运行时为 DeepSeek 模型路由选择 DeepSeek 服务端搜索，为其他路由选择 DeepSeek Search API。服务端搜索消耗模型 token，搜索本身不按次收费。[搜索迁移指南](../../../../docs/upgrade-guide/v0.2.2-rc.4/web-search-deepseek-model-default/guide.zh.md)说明如何保留自定义网关的地址和凭据。搜索专用设置归共享 Harness profile 管理。
 
+产物构建和聚合类型检查通过，23 个文件中的 646 项测试及全部 43 项文档检查通过。两条搜索端点提示回放在 Windows 上执行到最终比较。差异是临时工作目录路径转义、Windows ACL 技能条目及由此产生的事件与消息偏移。录制夹具保留原有内容。
+
+Windows x64 归档为 `dsh-vscode-agent-0.0.2-rc.7-dsh-0.2.2-rc.5-win32-x64.vsix`，共 230,503,814 字节，SHA-256 为 `84244ecff7d639b5dc92a7cb6cc63c446a52054c14151e761661c2a643bcad1b`。源码、自有历史及归档全部 30,743 个条目的扫描未发现敏感信息。打包版共享提供方和审批测试通过。隔离 VS Code 安装通过启动、重启及崩溃恢复。日常安装选用扩展 `0.0.2-rc.7` 和 DSH `0.2.2-rc.5`，已核验的安装文件与验收归档一致。
+
 ### RC4 适配 — 2026-11-18
 
 RC 线向前合并至官方 [dsh-v0.2.2-rc.4](https://github.com/deepseek-ai/deepseek-harness/releases/tag/dsh-v0.2.2-rc.4)，扩展版本为 `0.0.2-rc.6`。本地 `master` 快进至官方主线，新增 807 个可达提交。RC4 相比 RC3 增加八个可达提交。
