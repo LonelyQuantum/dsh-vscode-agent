@@ -6,7 +6,7 @@
 
 ## 环境要求与安装
 
-此预览面向 Windows x64、桌面版 VS Code 1.106 及以上版本，以及外部 Node `^22.19.0 || >=24.0.0`。不支持 Remote SSH/WSL、虚拟文件夹和多根工作区。模型提供方可能收取 API 使用费用。
+此预览面向 Windows x64、桌面版 VS Code 1.106 及以上版本，以及外部 Node `^24.22.3 || >=26.13.1`。不支持 Remote SSH/WSL、虚拟文件夹和多根工作区。模型提供方可能收取 API 使用费用。
 
 通过 **Extensions: Install from VSIX** 安装 Windows VSIX，打开一个受信任的本地文件夹，再运行 **DSH: Open Agent**。若 VS Code 保存的位置导致 DSH 出现在左侧，请使用 **Move View → Secondary Side Bar**。如果编辑器的 PATH 中没有 Node，请将 `dsh.nodePath` 设置为兼容 Node 可执行文件的绝对路径。
 

@@ -16,7 +16,7 @@ declare module '@deepseek-ai/dsh-llm/types' {
 
 import type {} from '@deepseek-ai/dsh-tool-executor-ptc/types'
 import type {} from '@deepseek-ai/dsh-working-directory'
-import { FiberState, type Context } from '@deepseek-ai/cordis'
+import { Context, FiberState } from '@deepseek-ai/cordis'
 import type { Agent } from '@deepseek-ai/dsh-agent'
 import type {} from '@deepseek-ai/dsh-agent-preset-registry'
 import type {} from '@deepseek-ai/dsh-agent-instructions'
@@ -798,7 +798,7 @@ export function apply(ctx: Context): void {
       try {
         // Application shutdown preserves the selected mode for restoration.
         // Live removal must not grant unreviewed access after withdrawing Auto.
-        if (ctx.root.fiber.state === FiberState.ACTIVE) {
+        if (ctx[Context.root].fiber.state === FiberState.ACTIVE) {
           for (const session of closingSessions) {
             const agent = agents.get(session.id)
             if (agent === undefined) {

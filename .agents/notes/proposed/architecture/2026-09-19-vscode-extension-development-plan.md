@@ -14,6 +14,12 @@ Maintain separate alpha and RC development lines, initially targeting official `
 
 Keep a thin VS Code Extension Host and an embedded DSH Client with an editor-specific layout. Default to one shared Desktop-profile backend per canonical Harness home, started by either native client through the shared profile runner; retain isolated mode only as an explicit choice. DSH owns provider configuration, credentials, conversations, permissions, and execution. Qualify Windows local-workspace distribution first; additional operating systems and remote workspaces require separate milestones.
 
+### DSH 0.2.3 Alpha2 adaptation — 2026-11-23
+
+The Alpha branch targets [DSH 0.2.3-alpha.2](https://github.com/deepseek-ai/deepseek-harness/releases/tag/dsh-v0.2.3-alpha.2) as extension `0.0.2-alpha.4`. The release includes the 0.2.3 Alpha1 changes to Sessions, connectors, code review and the composer. Use Node `^24.22.3 || >=26.13.1` for editor-owned startup. Local `master` fast-forwards by 708 commits to the release sync. RC retains its separate release baseline.
+
+Keep the editor-owned conversation surface on the shared AppFrame. The isolated and shared Host launchers obtain the new token plugin's authenticated entry URL for native carriers. A standalone Desktop Host retains the upstream private IPC authentication flow. The renderer attaches the editor's document nonce to stylesheet resources. Live removal of Auto returns affected Sessions to read-only mode.
+
 ### Shared recovery fixes — 2026-11-06
 
 Alpha retains DSH `0.2.2-alpha.3` and extension `0.0.2-alpha.3`. The RC line now targets DSH `0.2.2-rc.1` as extension `0.0.2-rc.3`, superseding the RC target in the earlier plan below.

@@ -51,7 +51,20 @@ export class SharedDesktopHost {
     // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
     if (this.closed) { await client.close(); throw new Error('Desktop startup was cancelled') }
     client.onExit(() => { if (!this.closed) options.failure(new Error('Shared backend disconnected; reopen Desktop to reconnect')) })
-    return client.ready
+    try {
+      const launch = new URL(client.ready.url)
+      if (launch.protocol !== 'http:' || launch.hostname !== '127.0.0.1' || !launch.port
+        || launch.username || launch.password) throw new Error('Shared Desktop Host requires owned loopback HTTP')
+      const response = await fetch(launch, { redirect: 'manual', signal: AbortSignal.timeout(15_000) })
+      const authenticationCookie = response.headers.get('set-cookie')?.split(';')[0]
+      await response.body?.cancel()
+      if (response.status !== 303 || !authenticationCookie) throw new Error('Shared Desktop authentication failed')
+      if (this.closed) throw new Error('Desktop startup was cancelled')
+      return { ...client.ready, url: launch.origin + '/', authenticationCookie }
+    } catch (error) {
+      await client.close()
+      throw error
+    }
   }
 
   /** Inspect or reserve exclusive update access. @param action Update operation. @returns Whether work is active. */

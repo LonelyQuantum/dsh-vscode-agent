@@ -54,8 +54,9 @@ export function Conversation(props: Pick<EditorProps, 'sessionId' | 'useSession'
     {boot.state === 'ready' && <div className={css.content} data-list={showList || undefined}>
       {renderFactorySlot('conversation.content', {
         variant: 'embedded', phase: session?.openState === 'loading' ? 'settling' : 'active', hero: false,
-        ...(showList ? { slots: { views: NoTranscript } } : {}),
-      })}
+        // The editor selects the Workspace and does not render the Hero picker.
+        onWorkspaceSelected: async () => {},
+      }, showList ? { slots: { views: NoTranscript } } : undefined)}
     </div>}
     <footer className={css.toolbar} aria-label={t('actions')}>
       {(['selection', 'problems'] as const).map(kind => <Button key={kind} size="sm" disabled={sessionId === undefined || boot.state !== 'ready' || props.inputActions === undefined}
