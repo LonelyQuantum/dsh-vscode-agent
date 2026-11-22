@@ -328,6 +328,8 @@ function staticLinkedConfig(
     fixedExtension: false,
     dts: false,
     clean: false,
+    // Rolldown source region comments can expose absolute virtual stylesheet IDs.
+    inputOptions: { experimental: { attachDebugInfo: 'none' } },
     // The shell compiles this artifact, so its map is the only path from a
     // browser stack frame back to the TSX (tsc emits the lib/types half).
     sourcemap: true,
