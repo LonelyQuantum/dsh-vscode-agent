@@ -20,6 +20,8 @@ Alpha 分支以扩展 `0.0.2-alpha.4` 适配 [DSH 0.2.3-alpha.2](https://github.
 
 保留由编辑器管理的对话视图并挂载到共享 AppFrame。独立与共享 Host 启动器为原生客户端获取新版令牌插件提供的认证入口。独立的 Desktop Host 保留上游私有 IPC 鉴权流程。渲染器为样式资源添加编辑器文档的 nonce。运行中卸载 Auto 时，受影响的会话恢复为只读模式。
 
+旧工作目录变更保留在会话历史中。重新打开会话时，若较新的 Host 操作未移动会话，就从原项目继续。[工作区根目录兼容说明](../../../../docs/persistence-changes/2026-11-13-workspace-root-change.zh.md)
+
 ### 共享恢复修复 — 2026-11-06
 
 Alpha 保持 DSH `0.2.2-alpha.3` 与扩展 `0.0.2-alpha.3`。RC 线现以扩展 `0.0.2-rc.3` 对齐 DSH `0.2.2-rc.1`，取代下方较早计划中的 RC 目标。

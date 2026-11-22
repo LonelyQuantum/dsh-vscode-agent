@@ -20,6 +20,8 @@ The Alpha branch targets [DSH 0.2.3-alpha.2](https://github.com/deepseek-ai/deep
 
 Keep the editor-owned conversation surface on the shared AppFrame. The isolated and shared Host launchers obtain the new token plugin's authenticated entry URL for native carriers. A standalone Desktop Host retains the upstream private IPC authentication flow. The renderer attaches the editor's document nonce to stylesheet resources. Live removal of Auto returns affected Sessions to read-only mode.
 
+Earlier working-directory changes remain in Session history. Reopened Sessions start in their original project unless a newer Host operation moved them. [Workspace root compatibility](../../../../docs/persistence-changes/2026-11-13-workspace-root-change.md)
+
 ### Shared recovery fixes — 2026-11-06
 
 Alpha retains DSH `0.2.2-alpha.3` and extension `0.0.2-alpha.3`. The RC line now targets DSH `0.2.2-rc.1` as extension `0.0.2-rc.3`, superseding the RC target in the earlier plan below.

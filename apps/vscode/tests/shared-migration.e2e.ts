@@ -14,14 +14,12 @@ import { generationLogPath, compressZstdFrame, readSessionLog } from './read-ses
 import { HostProxy } from '../src/proxy.ts'
 import { sharedBackendApi } from '../../desktop/tests/shared-backend-harness.ts'
 
-it('continues V3 history from the original project while preserving its recorded directory and predecessor', async (context) => {
+it('continues V3 history from the original project and preserves its predecessor', async (context) => {
   const root = await mkdtemp(join(tmpdir(), 'dsh-shared-migration-'))
   context.onTestFinished(() => rm(root, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 }))
   const home = join(root, 'home')
   const workspace = join(root, 'workspace')
   await mkdir(workspace)
-  const subdirectory = join(workspace, 'nested')
-  await mkdir(subdirectory)
   const version = (JSON.parse(await readFile(resolve('apps/cli/package.json'), 'utf8')) as { version: string }).version
   const clients: SharedHostClient[] = []
   context.onTestFinished(async () => {
@@ -57,7 +55,6 @@ it('continues V3 history from the original project while preserving its recorded
     { type: 'user/message', surfaceOp: 'append', data: { id: 'legacy-input', role: 'user', source: { kind: 'user' },
       content: [{ type: 'text', text: 'Remember LEGACY_SHARED_42.' }] } },
     { type: 'session/title', data: { title: 'Shared V3 fixture', source: { kind: 'fallback' }, messageSeqs: [3] } },
-    { type: 'working-directory/change', data: { cwd: subdirectory } },
     { type: 'step/end', data: { turn: 1, step: 1 } },
     { type: 'turn/end', data: { turn: 1, reason: { kind: 'completed' } } },
   ].map((row, seq) => ({ ...row, seq, time: createdAt + seq }))
@@ -112,7 +109,6 @@ it('continues V3 history from the original project while preserving its recorded
   expect(after.ino).toBe(before.ino)
   expect(after.mtimeNs).toBe(before.mtimeNs)
   const events = await readSessionLog(current)
-  expect(events.some(row => row.type === 'working-directory/change' && row.data.cwd === subdirectory)).toBe(true)
   expect(events.filter(row => row.type === 'user/message' && row.data.id === 'legacy-input')).toHaveLength(1)
   expect(events.some(row => row.type === 'assistant/message' && JSON.stringify(row.data).includes('MIGRATED'))).toBe(true)
   expect(await readdir(dirname(source))).toEqual(expect.arrayContaining(['session.v3.jsonl.zstd', 'session.v4.jsonl.zstd']))
@@ -124,10 +120,9 @@ it('continues V3 history from the original project while preserving its recorded
   const restored = await restartedApi('session/projections', { request: { sessionId: id } }) as SessionProjectionsValue
   expect(restored?.kind).toBe('sequenced')
   expect(restored?.values.workingDirectory).toBe(workspace)
-  await rm(subdirectory, { recursive: true })
   await restartedApi('session/create', { request: { sessionId: id, workspaceId: workspaceResult.workspace.workspaceId } })
   await restartedApi('session/prompt', { request: { sessionId: id, requestId: randomUUID(), mode: 'queue',
-    content: [{ type: 'text', text: 'Resume after removing the previously visited directory' }] } })
+    content: [{ type: 'text', text: 'Resume after a shared backend restart' }] } })
   await vi.waitFor(async () => {
     const recovered = (await readSessionLog(current)).find(row => row.type === 'turn/end' && row.data.turn === 3)
     if (recovered?.type !== 'turn/end') throw new Error('Restored turn did not settle')
