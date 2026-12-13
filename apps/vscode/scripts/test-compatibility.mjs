@@ -122,7 +122,7 @@ export async function runCompatibilityCheck({ root, workspace, evaluate, request
       assert.equal(cold?.formatStatus, 'migration-required')
       assert.deepEqual(await readdir(dirname(source)), ['session.v3.jsonl.zstd'])
       phase = 'activate historical Session through the bridge'
-      const catalog = await rpc('session/modelCatalog', {})
+      const catalog = await rpc('models/catalog', {})
       await rpc('session/selectModel', { request: { sessionId: id, ...catalog.default } })
       await waitFor(() => evaluate(`const row = [...root.querySelectorAll('nav button[data-session-id]')]
         .find(button => button.dataset.sessionId === ${JSON.stringify(id)}); row?.click(); return !!row`))
@@ -172,7 +172,7 @@ export async function runCompatibilityCheck({ root, workspace, evaluate, request
       await restart(expectedSession)
       assert.equal(await evaluate('return doc.defaultView.__DSH_VSCODE__.lastSession()'), expectedSession, 'The reviewed Session must reopen from the list after restart')
       phase = 'explicitly activate the restored Session before live reviewer removal'
-      const catalog = await rpc('session/modelCatalog', {})
+      const catalog = await rpc('models/catalog', {})
       await rpc('session/selectModel', { request: { sessionId: expectedSession, ...catalog.default } })
       await waitFor(() => evaluate(`return root.querySelector('[aria-label^="Access mode"]')?.getAttribute('aria-label').includes('Auto review')`))
       phase = 'preserve Auto review during a graceful runtime restart'

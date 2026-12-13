@@ -14,6 +14,10 @@ Status: proposed
 
 保留轻量的 VS Code Extension Host 和带编辑器专用布局的嵌入式 DSH Client。默认每个规范化 Harness 主目录只有一个共享 Desktop profile 后端，两端均可通过共享配置文件运行器启动它；隔离模式仅作为显式选择保留。DSH 负责提供方配置、凭据、对话、权限及执行。首先验证 Windows 本地工作区分发；其他操作系统和远程工作区需要独立里程碑。
 
+### DSH 0.3.0 适配 — 2026-12-13
+
+Alpha 分支使用扩展 `0.0.2-alpha.5` 适配 DSH `0.3.0-alpha.1`。保留按工作区恢复会话、独立启动、共享审批和编辑器变更审查。更新 React 19 依赖、Desktop 与 VS Code 的共享 Host 适配及构建产物校验。
+
 ### DSH 0.2.3 Alpha2 适配 — 2026-11-23
 
 Alpha 分支以扩展 `0.0.2-alpha.4` 适配 [DSH 0.2.3-alpha.2](https://github.com/deepseek-ai/deepseek-harness/releases/tag/dsh-v0.2.3-alpha.2)。该版本包含 0.2.3 Alpha1 的会话、连接器、代码审阅及输入框改动。编辑器自行启动需要 Node `^24.22.3 || >=26.13.1`。本地 `master` 快进 708 个提交至发行版同步点。RC 保持独立的发布基线。

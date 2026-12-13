@@ -5,7 +5,7 @@ import { UploadBody, UPLOAD_PATH } from './upload.ts'
 
 /** Native configuration calls never forward their replies or secret inputs to the Webview. */
 export type NativeMethod = 'settings/describe' | 'settings/mutate' | 'credentials/describe' | 'credentials/set'
-  | 'session/modelCatalog' | 'llm/listConfigurableProviders'
+  | 'models/catalog' | 'llm/listConfigurableProviders'
 
 /** Sanitized configuration refusal; backend error text may contain user-supplied values. */
 export class NativeRequestError extends Error {

@@ -129,13 +129,11 @@ it('shares Desktop decisions and commits only the first competing editor answer'
       expect(result?.type === 'tool/result' && result.data.message.isError).toBe(winner === 1)
       expect(await readFile(output, 'utf8')).toBe('APPROVED')
       if (winner === 1) expect((await stat(output)).mtimeMs).toBe(before.mtimeMs)
-      const authenticated = await fetch(clients[1 - winner]!.ready.url, { redirect: 'manual' })
-      await authenticated.body?.cancel()
-      const cookie = authenticated.headers.getSetCookie().map(value => value.split(';')[0]).join('; ')
-      const late = await fetch(new URL('/api/$events/result', clients[1 - winner]!.ready.url), {
-        method: 'POST', headers: { cookie, 'content-type': 'application/json' }, body: lateBody,
+      const peer = pages[1 - winner]!.context()
+      const late = await peer.request.post(new URL('/api/$events/result', clients[1 - winner]!.ready.url).href, {
+        headers: { 'content-type': 'application/json' }, data: lateBody, maxRedirects: 0,
       })
-      // Completed-event replies are acknowledged idempotently without a second decision.
+      // The same browser session may report a completed event without a second decision.
       expect(await late.json()).toMatchObject({ result: { ok: true } })
       expect((await events()).filter(event => event.type === 'approval/decided')).toHaveLength(winner + 2)
     } finally {

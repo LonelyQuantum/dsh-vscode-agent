@@ -1,5 +1,5 @@
 /** Stable application root: content replacements retain shared overlay entries. */
-import type { PropsRenderSlots } from '@deepseek-ai/dsh-client-ui-slots'
+import type { PropsRenderSlots } from '@deepseek-ai/dsh-client-ui-slots/client'
 import css from './Shell.module.css'
 
 /**

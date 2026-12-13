@@ -2,7 +2,7 @@
 import type { SessionId } from '@deepseek-ai/dsh-session/types'
 import type { WorkspaceId } from '@deepseek-ai/dsh-workspace/types'
 import type { TokenSpan } from '@deepseek-ai/dsh-client-ui-conversation/client'
-import type { HostObservable, InjectFace, PropsLocale, PropsRenderFactories, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots'
+import type { HostObservable, InjectFace, PropsLocale, PropsRenderFactories, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { VscodeKey } from './locales.ts'
 
 /** Editor actions that can capture context; no arbitrary file-read verb. */
@@ -65,7 +65,7 @@ export type EditorInjected = {
 /** Factory and Session inputs remain framework-derived. */
 export type EditorProps = PropsRuntime<'vscode.conversation'> & PropsRenderFactories & PropsLocale<'vscode'> & InjectFace<EditorInjected>
 
-declare module '@deepseek-ai/dsh-client-ui-slots' {
+declare module '@deepseek-ai/dsh-client-ui-slots/client' {
   interface SlotMap {
     /** Single editor conversation with the existing main Session binding. */
     'vscode.conversation': { kind: 'single'; scope: 'session-maybe' }

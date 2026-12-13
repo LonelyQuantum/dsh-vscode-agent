@@ -1,6 +1,6 @@
 {
   "name": "@deepseek-ai/dsh-shared-host",
-  "version": "0.2.3-alpha.2",
+  "version": "0.3.0-alpha.1",
   "private": true,
   "description": "Authenticated local backend leases for Desktop and VS Code",
   "license": "MIT",

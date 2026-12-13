@@ -1,6 +1,7 @@
 /** Launch the Desktop profile through the Web application and report its URL to Electron. */
 
-import { delimiter, join } from 'node:path'
+import { delimiter, isAbsolute, join } from 'node:path'
+import { parseArgs } from 'node:util'
 import { readFileSync } from 'node:fs'
 import { resolveDshHome } from '@deepseek-ai/dsh-home-paths'
 import { PROFILE_TEMPLATES, type ProfileTemplate } from '@deepseek-ai/dsh-official-bundles'
@@ -15,6 +16,7 @@ import type {} from '@deepseek-ai/dsh-client-connection'
 import type { WebEntryUrl } from '@deepseek-ai/dsh-host-webserver'
 import type {} from '@deepseek-ai/dsh-deepseek-account'
 import { localDragResource } from './file-drag.ts'
+import * as sharedTexture from './shared-texture.ts'
 
 import { installDesktopUpdateTaskControl } from './update-tasks.ts'
 import { installDesktopQuitInspection } from './quit-inspection.ts'
@@ -23,7 +25,7 @@ import { installOperationDiagnostics } from './operation-diagnostics.ts'
 import { DesktopAuthenticationEnd, receiveDesktopSecret } from './authentication.ts'
 import * as DesktopAuthentication from '@deepseek-ai/dsh-host-authentication-desktop'
 
-function startApplication(shared: boolean): ReturnType<typeof runProfile> {
+function startApplication(shared: boolean, pnpm: string | undefined, nodeBin: string | undefined): ReturnType<typeof runProfile> {
   const runtimeDir = process.argv[2]
   const projectDir = process.argv[3]
   if (!runtimeDir || !projectDir) throw new Error('Desktop Host requires runtime and profile directories')
@@ -47,14 +49,14 @@ function startApplication(shared: boolean): ReturnType<typeof runProfile> {
     resolvedProfile: { profile, installAnchor },
     patchFiles: [],
     args: ['--no-open', '--host', '127.0.0.1', '--port', '0'],
-    ...(process.argv[5] === undefined ? {} : {
+    ...(pnpm === undefined ? {} : {
       packageManager: {
         command: process.execPath,
-        args: ['--expose-internals', process.argv[5]],
+        args: ['--expose-internals', pnpm],
         env: {
           ELECTRON_RUN_AS_NODE: '1',
           DSH_DESKTOP_NODE_EXECUTABLE: process.execPath,
-          PATH: `${process.argv[6] ?? ''}${delimiter}${process.env.PATH ?? ''}`,
+          PATH: `${nodeBin ?? ''}${delimiter}${process.env.PATH ?? ''}`,
         },
       },
     }),
@@ -63,7 +65,7 @@ function startApplication(shared: boolean): ReturnType<typeof runProfile> {
 
 async function bootShared(publishPlatform: (session: unknown) => void,
   publishOperation: (record: unknown) => void, runId: PluginOperationRunId): Promise<SharedApplication> {
-  const running = await startApplication(true)
+  const running = await startApplication(true, process.argv[5], process.argv[6])
   try {
     const { ctx } = running
     installPlatformSessionPublisher(ctx, publishPlatform)
@@ -111,7 +113,14 @@ async function main(): Promise<void> {
     if (process.connected) process.disconnect()
     return
   }
-  const application = startApplication(false)
+  const { values, positionals: [pnpm, nodeBin] } = parseArgs({
+    args: process.argv.slice(5),
+    allowPositionals: true,
+    options: { 'frame-receiver-path': { type: 'string' } },
+  })
+  const receiverPath = values['frame-receiver-path']
+  if (receiverPath !== undefined && !isAbsolute(receiverPath)) throw new Error('--frame-receiver-path must be absolute')
+  const application = startApplication(false, pnpm, nodeBin)
   let stopping: Promise<void> | undefined
   const dragReads = new Map<number, AbortController>()
   const dragTasks = new Set<Promise<void>>()
@@ -202,6 +211,8 @@ async function main(): Promise<void> {
   installOperationDiagnostics(ctx, record => send({ type: 'plugin-operation', record }), 32, runId)
   control.updateTasks = installDesktopUpdateTaskControl(ctx)
   control.quitInspection = installDesktopQuitInspection(ctx)
+  if (receiverPath !== undefined) ctx.provide('desktopFrameReceiver', { path: receiverPath })
+  await ctx.plugin(sharedTexture)
   installPlatformSessionPublisher(ctx, (session) => {
     if (process.connected) process.send?.({ type: 'platform-session', session })
   })

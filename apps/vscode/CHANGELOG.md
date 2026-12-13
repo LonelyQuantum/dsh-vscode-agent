@@ -4,6 +4,8 @@ English | [中文](CHANGELOG.zh.md)
 
 ## Unreleased
 
+- Adapt the VS Code extension to DSH `0.3.0-alpha.1` with React 19 and the shared Host.
+
 - Adapt to DSH `0.2.3-alpha.2` as extension `0.0.2-alpha.4` with the new Host authentication interface and Node requirement.
 
 - Wait for fresh shared-backend discovery after crashes and offer Retry when file-menu preparation times out.
