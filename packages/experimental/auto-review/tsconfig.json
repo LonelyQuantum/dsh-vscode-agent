@@ -36,6 +36,9 @@
       "path": "../../core/session"
     },
     {
+      "path": "../../core/session-store"
+    },
+    {
       "path": "../../subagent/subagent"
     },
     {
@@ -54,7 +57,7 @@
       "path": "../../session/working-directory"
     },
     {
-      "path": "../../core/tool-executor-ptc"
+      "path": "../../core/tool-registry-ptc"
     }
   ]
 }

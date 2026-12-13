@@ -6,7 +6,7 @@ Chat with a coding agent in VS Code's right sidebar, attach editor selections an
 
 ## Requirements and installation
 
-The preview targets Windows x64, desktop VS Code 1.106 or newer, and an external Node `^22.19.0 || >=24.0.0`. Remote SSH/WSL, virtual folders and multi-root workspaces are unsupported. Model providers may charge for API usage.
+The preview targets Windows x64, desktop VS Code 1.106 or newer, and an external Node `^24.22.3 || >=26.13.1`. Remote SSH/WSL, virtual folders and multi-root workspaces are unsupported. Model providers may charge for API usage.
 
 Install the Windows VSIX using **Extensions: Install from VSIX**, open one trusted local folder, then run **DSH: Open Agent**. If DSH appears on the left because of saved VS Code placement, use **Move View → Secondary Side Bar**. Set `dsh.nodePath` to an absolute compatible Node executable when Node is not on the editor's PATH.
 

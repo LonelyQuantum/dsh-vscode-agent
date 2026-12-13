@@ -4,6 +4,8 @@ English | [中文](CHANGELOG.zh.md)
 
 ## Unreleased
 
+- Adapt extension `0.0.2-rc.8` to DSH `0.3.0-rc.1` with the current model catalog, React 19, and the shared Host.
+
 - Adapt the RC line to DSH `0.2.2-rc.5` as extension `0.0.2-rc.7`. Automatic search chooses DeepSeek server-side search for DeepSeek model routes and DeepSeek Search API for other routes.
 
 - Adapt the RC line to DSH `0.2.2-rc.4` as extension `0.0.2-rc.6`. DeepSeek content refusals retain their explanation and token usage. Desktop LiveShare can start its tunnel worker again.

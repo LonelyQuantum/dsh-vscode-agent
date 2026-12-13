@@ -14,6 +14,10 @@ Maintain separate alpha and RC development lines, initially targeting official `
 
 Keep a thin VS Code Extension Host and an embedded DSH Client with an editor-specific layout. Default to one shared Desktop-profile backend per canonical Harness home, started by either native client through the shared profile runner; retain isolated mode only as an explicit choice. DSH owns provider configuration, credentials, conversations, permissions, and execution. Qualify Windows local-workspace distribution first; additional operating systems and remote workspaces require separate milestones.
 
+### DSH 0.3.0 RC1 adaptation — 2026-12-13
+
+The RC branch targets DSH `0.3.0-rc.1` as extension `0.0.2-rc.8`. Carry forward the React 19, model catalog, and shared approval changes from Alpha while keeping each channel’s Harness home.
+
 ### RC5 adaptation — 2026-11-19
 
 The RC line merges forward to official [dsh-v0.2.2-rc.5](https://github.com/deepseek-ai/deepseek-harness/releases/tag/dsh-v0.2.2-rc.5) as extension `0.0.2-rc.7`. Local `master` fast-forwards by 238 reachable commits. RC5 adds five reachable commits over RC4.

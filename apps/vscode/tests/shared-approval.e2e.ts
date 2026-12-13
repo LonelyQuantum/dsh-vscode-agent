@@ -1,3 +1,4 @@
+import { brandString } from '@deepseek-ai/dsh-brand'
 /** Three native leases share one approval; held HTTP replies make editor decision races deterministic. */
 import { randomUUID } from 'node:crypto'
 import { mkdtemp, mkdir, readFile, rm, stat } from 'node:fs/promises'
@@ -7,7 +8,7 @@ import { chromium, type Page, type Route } from 'playwright'
 import { expect, it, vi } from 'vitest'
 import { acquireSharedHost, type SharedHostClient } from '@deepseek-ai/dsh-shared-host/client'
 import { startMockLlmServer } from '@deepseek-ai/dsh-llm-mock-server'
-import { SessionId, SESSION_FORMAT_VERSION } from '@deepseek-ai/dsh-session'
+import { type SessionId, SESSION_FORMAT_VERSION } from '@deepseek-ai/dsh-session'
 import type { ApprovalOutcome } from '@deepseek-ai/dsh-user-approval'
 import { generationLogPath, readSessionLog } from './read-session-log.ts'
 import { sharedBackendApi } from '../../desktop/tests/shared-backend-harness.ts'
@@ -50,7 +51,7 @@ it('shares Desktop decisions and commits only the first competing editor answer'
     apiKeyEnv: 'DSH_APPROVAL_FIXTURE_KEY', models: [{ id: 'fixture', name: 'Fixture', contextWindow: 64000, maxTokens: 4096 }] } })
   const created = await api('workspace/create', { request: { path: workspace } }) as { workspace: { workspaceId: string } }
   const session = await api('session/create', { request: { workspaceId: created.workspace.workspaceId } }) as { sessionId: string }
-  const id = SessionId(session.sessionId)
+  const id = brandString<SessionId>(session.sessionId)
   await api('session/selectModel', { request: { sessionId: id, provider: 'deepseek-official', model: 'fixture', reasoningEffort: 'off' } })
   await api('session/rename', { request: { sessionId: id, title: 'Shared approval fixture' } })
   const events = () => readSessionLog(generationLogPath(join(home, 'sessions'), workspace, id, SESSION_FORMAT_VERSION, 'zstd'))
@@ -128,13 +129,11 @@ it('shares Desktop decisions and commits only the first competing editor answer'
       expect(result?.type === 'tool/result' && result.data.message.isError).toBe(winner === 1)
       expect(await readFile(output, 'utf8')).toBe('APPROVED')
       if (winner === 1) expect((await stat(output)).mtimeMs).toBe(before.mtimeMs)
-      const authenticated = await fetch(clients[1 - winner]!.ready.url, { redirect: 'manual' })
-      await authenticated.body?.cancel()
-      const cookie = authenticated.headers.getSetCookie().map(value => value.split(';')[0]).join('; ')
-      const late = await fetch(new URL('/api/$events/result', clients[1 - winner]!.ready.url), {
-        method: 'POST', headers: { cookie, 'content-type': 'application/json' }, body: lateBody,
+      const peer = pages[1 - winner]!.context()
+      const late = await peer.request.post(new URL('/api/$events/result', clients[1 - winner]!.ready.url).href, {
+        headers: { 'content-type': 'application/json' }, data: lateBody, maxRedirects: 0,
       })
-      // Completed-event replies are acknowledged idempotently without a second decision.
+      // The same browser session may report a completed event without a second decision.
       expect(await late.json()).toMatchObject({ result: { ok: true } })
       expect((await events()).filter(event => event.type === 'approval/decided')).toHaveLength(winner + 2)
     } finally {

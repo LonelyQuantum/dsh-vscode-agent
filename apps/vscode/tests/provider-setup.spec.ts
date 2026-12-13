@@ -16,7 +16,7 @@ function fixture(options: { configured?: boolean; catalog?: 'ready' | 'hidden' |
       { ns: 'agent-default-model', revision: 2, value: { provider: 'fixture', model: 'fixture' } },
     ] }
     if (method === 'llm/listConfigurableProviders') return [{ provider: 'fixture', displayName: 'Fixture', settingsNs: 'provider-entry', settingsPath: [] }]
-    if (method === 'session/modelCatalog') return { groups: options.catalog === 'hidden' ? [] :
+    if (method === 'models/catalog') return { groups: options.catalog === 'hidden' ? [] :
       [{ id: 'fixture', models: options.catalog === 'empty' ? [] : [{ id: 'fixture', name: 'Fixture model' }] }] }
     if (method === 'credentials/describe') return { FIXTURE_KEY: { writable: true, configured: options.configured ?? true } }
     writes.push({ method, args })

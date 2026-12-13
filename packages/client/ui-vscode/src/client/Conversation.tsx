@@ -1,6 +1,6 @@
 /** Editor chrome around the shared Conversation Factory, with no parallel Session state. */
-import { useEffect, useRef } from 'react'
-import { Button, IconChevronLeftOutlineRegular, Tooltip } from '@deepseek-ai/dsh-client-ui-primitives'
+import { useCallback, useEffect, useRef } from 'react'
+import { Button, IconChevronLeftOutlineRegular, Tooltip } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { EditorProps } from './contract.ts'
 import css from './Conversation.module.css'
 
@@ -12,7 +12,8 @@ function NoTranscript() { return null }
  * @returns Single-column conversation.
  */
 export function Conversation(props: Pick<EditorProps, 'sessionId' | 'useSession' | 'useSessions' | 'useWorkspaces' | 'useWorkspaceBoot' | 'inputActions' | 't' | 'renderFactorySlot' | 'selected' | 'ready' | 'showConversations' | 'openSession' | 'configure' | 'retry' | 'capture'>) {
-  const { sessionId, useSession, useSessions, useWorkspaces, useWorkspaceBoot, t, renderFactorySlot } = props
+  const { sessionId, useSession, useSessions, useWorkspaces, useWorkspaceBoot, t, renderFactorySlot,
+    capture, inputActions } = props
   const session = useSession(snapshot => snapshot)
   const sessions = useSessions(snapshot => snapshot)
   const workspaces = useWorkspaces(snapshot => snapshot)
@@ -23,6 +24,14 @@ export function Conversation(props: Pick<EditorProps, 'sessionId' | 'useSession'
     captureLifetime.current = controller
     return () => { controller.abort() }
   }, [sessionId, boot.state])
+  const attachContext = useCallback((kind: 'selection' | 'problems') => {
+    if (captureLifetime.current === undefined || inputActions === undefined) return
+    const span = inputActions.captureInsertion()
+    capture(kind, captureLifetime.current.signal, { ...span, start: span.end })
+  }, [capture, inputActions])
+  const attachSelection = useCallback(() => { attachContext('selection') }, [attachContext])
+  const attachProblems = useCallback(() => { attachContext('problems') }, [attachContext])
+  const captureDisabled = sessionId === undefined || boot.state !== 'ready' || inputActions === undefined
   const workspace = workspaces.items.find(item => item.workspaceId === boot.workspaceId)
   const archived = new Set(workspaces.archivedSessionIds)
   const visible = sessions.ids.map(id => sessions.byId[id]).filter(row => row !== undefined)
@@ -54,18 +63,13 @@ export function Conversation(props: Pick<EditorProps, 'sessionId' | 'useSession'
     {boot.state === 'ready' && <div className={css.content} data-list={showList || undefined}>
       {renderFactorySlot('conversation.content', {
         variant: 'embedded', phase: session?.openState === 'loading' ? 'settling' : 'active', hero: false,
-        ...(showList ? { slots: { views: NoTranscript } } : {}),
-      })}
+        // The editor selects the Workspace and does not render the Hero picker.
+        onWorkspaceSelected: async () => {},
+      }, showList ? { slots: { views: NoTranscript } } : undefined)}
     </div>}
     <footer className={css.toolbar} aria-label={t('actions')}>
-      {(['selection', 'problems'] as const).map(kind => <Button key={kind} size="sm" disabled={sessionId === undefined || boot.state !== 'ready' || props.inputActions === undefined}
-        onClick={() => {
-          if (captureLifetime.current === undefined || props.inputActions === undefined) return
-          const span = props.inputActions.captureInsertion()
-          props.capture(kind, captureLifetime.current.signal, { ...span, start: span.end })
-        }}>
-        {t(kind)}
-      </Button>)}
+      <Button size="sm" disabled={captureDisabled} onClick={attachSelection}>{t('selection')}</Button>
+      <Button size="sm" disabled={captureDisabled} onClick={attachProblems}>{t('problems')}</Button>
     </footer>
   </section>
 }

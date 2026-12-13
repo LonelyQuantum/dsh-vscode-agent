@@ -67,7 +67,7 @@ export function validProviderEndpoint(value: string): boolean {
  */
 export async function setupSharedProvider(request: NativeRequest, ui: ProviderSetupUi, copy: Copy, active: () => boolean): Promise<'cancelled' | 'saved'> {
   const [rawSettings, rawDirectory, rawCatalog] = await Promise.all([
-    request('settings/describe', {}), request('llm/listConfigurableProviders', {}), request('session/modelCatalog', {}),
+    request('settings/describe', {}), request('llm/listConfigurableProviders', {}), request('models/catalog', {}),
   ])
   if (!active()) return 'cancelled'
   const settings = record(rawSettings)

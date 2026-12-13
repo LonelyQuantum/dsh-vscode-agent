@@ -1,32 +1,38 @@
 /** Launch the Desktop profile through the Web application and report its URL to Electron. */
 
-import { delimiter, join } from 'node:path'
+import { delimiter, isAbsolute, join } from 'node:path'
+import { parseArgs } from 'node:util'
 import { readFileSync } from 'node:fs'
+import { resolveDshHome } from '@deepseek-ai/dsh-home-paths'
+import { PROFILE_TEMPLATES, type ProfileTemplate } from '@deepseek-ai/dsh-official-bundles'
+import { initializeCommunityProfile } from '@deepseek-ai/dsh-shared-host/profile'
+import { serveSharedHost, type SharedApplication } from '@deepseek-ai/dsh-shared-host/server'
 import { randomUUID } from 'node:crypto'
 import type { PluginOperationRunId } from '@deepseek-ai/dsh-plugin-manager/diagnostic'
 import { formatFatalDiagnostic } from './fatal-diagnostic.ts'
 import { initProfile, loadLayeredEnv, loadProfileDirectory, reportSkippedBundles } from '@deepseek-ai/dsh-app-boot'
-import { PROFILE_TEMPLATES, type ProfileTemplate } from '@deepseek-ai/dsh-official-bundles'
 import { runProfile } from '@deepseek-ai/dsh/profile-boot'
 import type {} from '@deepseek-ai/dsh-client-connection'
-import type {} from '@deepseek-ai/dsh-host-webserver'
+import type { WebEntryUrl } from '@deepseek-ai/dsh-host-webserver'
 import type {} from '@deepseek-ai/dsh-deepseek-account'
-import { resolveDshHome } from '@deepseek-ai/dsh-home-paths'
 import { localDragResource } from './file-drag.ts'
+import * as sharedTexture from './shared-texture.ts'
 
 import { installDesktopUpdateTaskControl } from './update-tasks.ts'
 import { installDesktopQuitInspection } from './quit-inspection.ts'
 import { installPlatformSessionPublisher } from './platform-session.ts'
-import { serveSharedHost, type SharedApplication } from '@deepseek-ai/dsh-shared-host/server'
 import { installOperationDiagnostics } from './operation-diagnostics.ts'
-import { initializeCommunityProfile } from '@deepseek-ai/dsh-shared-host/profile'
+import { DesktopAuthenticationEnd, receiveDesktopSecret } from './authentication.ts'
+import * as DesktopAuthentication from '@deepseek-ai/dsh-host-authentication-desktop'
 
-function startApplication(shared: boolean): ReturnType<typeof runProfile> {
+function startApplication(shared: boolean, pnpm: string | undefined, nodeBin: string | undefined): ReturnType<typeof runProfile> {
   const runtimeDir = process.argv[2]
   const projectDir = process.argv[3]
   if (!runtimeDir || !projectDir) throw new Error('Desktop Host requires runtime and profile directories')
   // An explicit empty payload selects the user Python environment in the shared profile.
-  process.env.DSH_PRIMARY_RUNTIME = process.argv[4] ?? join(runtimeDir, '..', 'runtime', 'primary-runtime')
+  process.env.DSH_PRIMARY_RUNTIME = shared
+    ? process.argv[4] ?? join(runtimeDir, '..', 'runtime', 'primary-runtime')
+    : process.argv[4] || join(runtimeDir, '..', 'runtime', 'primary-runtime')
   const installAnchor = join(runtimeDir, 'node_modules', '@deepseek-ai', 'dsh', 'package.json')
   if (shared) {
     const manifest: unknown = JSON.parse(readFileSync(installAnchor, 'utf8'))
@@ -43,14 +49,14 @@ function startApplication(shared: boolean): ReturnType<typeof runProfile> {
     resolvedProfile: { profile, installAnchor },
     patchFiles: [],
     args: ['--no-open', '--host', '127.0.0.1', '--port', '0'],
-    ...(process.argv[5] === undefined ? {} : {
+    ...(pnpm === undefined ? {} : {
       packageManager: {
         command: process.execPath,
-        args: ['--expose-internals', process.argv[5]],
+        args: ['--expose-internals', pnpm],
         env: {
           ELECTRON_RUN_AS_NODE: '1',
           DSH_DESKTOP_NODE_EXECUTABLE: process.execPath,
-          PATH: `${process.argv[6] ?? ''}${delimiter}${process.env.PATH ?? ''}`,
+          PATH: `${nodeBin ?? ''}${delimiter}${process.env.PATH ?? ''}`,
         },
       },
     }),
@@ -59,12 +65,17 @@ function startApplication(shared: boolean): ReturnType<typeof runProfile> {
 
 async function bootShared(publishPlatform: (session: unknown) => void,
   publishOperation: (record: unknown) => void, runId: PluginOperationRunId): Promise<SharedApplication> {
-  const running = await startApplication(true)
+  const running = await startApplication(true, process.argv[5], process.argv[6])
   try {
     const { ctx } = running
     installPlatformSessionPublisher(ctx, publishPlatform)
     installOperationDiagnostics(ctx, (record) => { publishOperation(record); return Promise.resolve() }, 32, runId)
-    return { get ready() { return { url: ctx.connection.authenticatedUrl(`http://127.0.0.1:${String(ctx.webServer.port)}`),
+    const origin = `${ctx.webServer.protocol}//127.0.0.1:${String(ctx.webServer.port)}/`
+    const entries: WebEntryUrl[] = []
+    ctx.emit(ctx.webServer, 'webserver/entry-url', origin, entries)
+    const entry = entries.find(candidate => candidate.label === 'dsh web')
+    if (entry === undefined) throw new Error('Shared Desktop Host requires the token authentication provider')
+    return { get ready() { return { url: entry.url,
       injections: ctx.webServer.collectIndexInjections(ctx.connection.browserPeer), pid: process.pid } },
     shutdown: () => running.shutdown.shutdown(0),
     updateTasks: installDesktopUpdateTaskControl(ctx), inspectQuit: installDesktopQuitInspection(ctx),
@@ -72,9 +83,9 @@ async function bootShared(publishPlatform: (session: unknown) => void,
   } catch (error) { await running.shutdown.shutdown(1); throw error }
 }
 
+
 async function main(): Promise<void> {
   const runId = randomUUID() as PluginOperationRunId
-  if (process.connected) process.send?.({ type: 'starting', runId }, (error) => { if (error !== null) console.error(error) })
   if (process.env.DSH_SHARED_HOST === '1') {
     const version = process.env.DSH_SHARED_VERSION
     if (!version) throw new Error('Shared Desktop Host needs a product version')
@@ -84,7 +95,32 @@ async function main(): Promise<void> {
     } })
     return
   }
-  const application = startApplication(false)
+  const authentication = receiveDesktopSecret(process)
+  if (process.connected) process.send?.({ type: 'starting', runId }, (error) => {
+    if (error !== null) authentication.dispose()
+  })
+  const send = (message: object): Promise<void> => new Promise((resolve, reject) => {
+    if (!process.connected || process.send === undefined) { resolve(); return }
+    process.send(message, (error) => { if (error === null) resolve(); else reject(error) })
+  })
+  let secret: string
+  try {
+    secret = await authentication.secret
+    authentication.signal.throwIfAborted()
+  } catch (error) {
+    if (!(error instanceof DesktopAuthenticationEnd)) throw error
+    if (error.kind === 'shutdown') await send({ type: 'shutdown-complete' })
+    if (process.connected) process.disconnect()
+    return
+  }
+  const { values, positionals: [pnpm, nodeBin] } = parseArgs({
+    args: process.argv.slice(5),
+    allowPositionals: true,
+    options: { 'frame-receiver-path': { type: 'string' } },
+  })
+  const receiverPath = values['frame-receiver-path']
+  if (receiverPath !== undefined && !isAbsolute(receiverPath)) throw new Error('--frame-receiver-path must be absolute')
+  const application = startApplication(false, pnpm, nodeBin)
   let stopping: Promise<void> | undefined
   const dragReads = new Map<number, AbortController>()
   const dragTasks = new Set<Promise<void>>()
@@ -92,10 +128,6 @@ async function main(): Promise<void> {
     updateTasks?: ReturnType<typeof installDesktopUpdateTaskControl>
     quitInspection?: ReturnType<typeof installDesktopQuitInspection>
   } = {}
-  const send = (message: object): Promise<void> => new Promise((resolve, reject) => {
-    if (!process.connected || process.send === undefined) { resolve(); return }
-    process.send(message, (error) => { if (error === null) resolve(); else reject(error) })
-  })
   const stop = (): Promise<void> => stopping ??= (async () => {
     for (const abort of dragReads.values()) abort.abort()
     await Promise.allSettled(dragTasks)
@@ -165,16 +197,35 @@ async function main(): Promise<void> {
       }
     })().catch((error: unknown) => { console.error(error) })
   })
+  const onAuthenticationEnd = (): void => { void stop() }
+  authentication.signal.addEventListener('abort', onAuthenticationEnd, { once: true })
+  if (authentication.signal.aborted) onAuthenticationEnd()
   process.once('disconnect', () => { void stop() })
   const { ctx } = await application
+  const canPublish = (): boolean => stopping === undefined && process.connected && !authentication.signal.aborted
+  if (!canPublish()) return
+  ctx.effect(() => () => {
+    authentication.signal.removeEventListener('abort', onAuthenticationEnd)
+    authentication.dispose()
+  }, 'desktop-host: authentication channel')
   installOperationDiagnostics(ctx, record => send({ type: 'plugin-operation', record }), 32, runId)
   control.updateTasks = installDesktopUpdateTaskControl(ctx)
   control.quitInspection = installDesktopQuitInspection(ctx)
+  if (receiverPath !== undefined) ctx.provide('desktopFrameReceiver', { path: receiverPath })
+  await ctx.plugin(sharedTexture)
   installPlatformSessionPublisher(ctx, (session) => {
     if (process.connected) process.send?.({ type: 'platform-session', session })
   })
-  const url = ctx.connection.authenticatedUrl(`${ctx.webServer.protocol}//127.0.0.1:${String(ctx.webServer.port)}`)
-  if (process.connected) process.send?.({ type: 'ready', url, injections: ctx.webServer.collectIndexInjections(ctx.connection.browserPeer) }, (error) => { if (error !== null) console.error(error) })
+  await ctx.plugin(DesktopAuthentication, { readSecret: () => secret }).await()
+  if (!canPublish()) return
+  const admission = ctx.connection.authentication.authenticate({
+    headers: { cookie: `dsh-desktop-session=${secret}` },
+  })
+  if ('rejection' in admission) throw new Error('Desktop authentication provider did not accept its startup credential')
+  const url = `${ctx.webServer.protocol}//127.0.0.1:${String(ctx.webServer.port)}/`
+  const injections = ctx.webServer.collectIndexInjections(admission.peer)
+  if (!canPublish()) return
+  process.send?.({ type: 'ready', url, injections }, (error) => { if (error !== null) console.error(error) })
 }
 
 if (import.meta.main) {

@@ -1,7 +1,7 @@
 /** Editor-owned release notice; the module system owns version comparison and graph isolation. */
-import { Button } from '@deepseek-ai/dsh-client-ui-primitives'
+import { Button } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { ClientReleaseChange } from '@deepseek-ai/dsh-client-modules/client'
-import type { HostObservable, InjectFace, PropsLocale, PropsRenderSlots } from '@deepseek-ai/dsh-client-ui-slots'
+import type { HostObservable, InjectFace, PropsLocale, PropsRenderSlots } from '@deepseek-ai/dsh-client-ui-slots/client'
 import css from './Root.module.css'
 
 /** Native page refresh and upstream release decisions, with no parallel release state. */

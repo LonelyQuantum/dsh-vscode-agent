@@ -7,7 +7,8 @@ import { expect, it, vi } from 'vitest'
 import { acquireSharedHost, type SharedHostClient } from '@deepseek-ai/dsh-shared-host/client'
 import { startMockLlmServer } from '@deepseek-ai/dsh-llm-mock-server'
 import { HostProxy } from '../src/proxy.ts'
-import type { ModelCatalog, SessionProjectionsValue } from '@deepseek-ai/dsh-api-session-controller'
+import type { SessionProjectionsValue } from '@deepseek-ai/dsh-api-session-controller'
+import type { ModelCatalog } from '@deepseek-ai/dsh-api-settings-controller/types'
 import { setupSharedProvider, type ProviderSetupUi } from '../src/provider-setup.ts'
 import { extensionCopy } from '../src/locale.ts'
 import { sharedBackendApi } from '../../desktop/tests/shared-backend-harness.ts'
@@ -56,7 +57,7 @@ it('configures a fresh editor home, attaches Desktop, cancels unchanged and rota
     },
   }
   const request = connection.nativeRequest.bind(connection)
-  const initialCatalog = await request('session/modelCatalog', {}) as ModelCatalog
+  const initialCatalog = await request('models/catalog', {}) as ModelCatalog
   expect(initialCatalog.groups.some(group => group.id === 'deepseek-official')).toBe(false)
   const freshPatch = await readFile(join(home, 'profiles/desktop/cordis.patch.yml'))
   const declaredUi: ProviderSetupUi = { ...ui,
@@ -83,7 +84,7 @@ it('configures a fresh editor home, attaches Desktop, cancels unchanged and rota
   expect(await request('credentials/describe', { refs: ['DEEPSEEK_API_KEY'] }))
     .toMatchObject({ DEEPSEEK_API_KEY: { configured: false } })
   expect(await setupSharedProvider(request, declaredUi, copy, () => true)).toBe('saved')
-  const declaredCatalog = await request('session/modelCatalog', {}) as ModelCatalog
+  const declaredCatalog = await request('models/catalog', {}) as ModelCatalog
   expect(declaredCatalog.default).toMatchObject({ provider: 'deepseek-official', model: 'deepseek-flash' })
   const catalogModels = declaredCatalog.groups.find(group => group.id === 'deepseek-official')?.models
   expect(catalogModels?.find(model => model.id === 'deepseek-flash')).toMatchObject({
@@ -116,7 +117,7 @@ it('configures a fresh editor home, attaches Desktop, cancels unchanged and rota
   expect(await setupSharedProvider(request, { ...ui, pick: async title => title === copy.saveProvider ? 'cancel' : ui.pick(title, []) }, copy, () => true)).toBe('cancelled')
   expect(await readFile(join(home, 'profiles/desktop/cordis.patch.yml'))).toEqual(patch)
   expect(await readFile(join(home, '.credentials.yaml'))).toEqual(credentials)
-  const catalog = await api('session/modelCatalog', {}) as { default: { provider: string; model: string } }
+  const catalog = await api('models/catalog', {}) as { default: { provider: string; model: string } }
   expect(catalog.default).toMatchObject({ provider: 'deepseek-official', model: 'native-fixture' })
   const created = await api('workspace/create', { request: { path: workspace } }) as { workspace: { workspaceId: string } }
   const session = await api('session/create', { request: { workspaceId: created.workspace.workspaceId } }) as { sessionId: string }

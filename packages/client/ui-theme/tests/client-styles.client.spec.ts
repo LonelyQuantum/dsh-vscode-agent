@@ -1,10 +1,9 @@
 // @vitest-environment jsdom
-/** Dynamic ui-theme entry owns the global styles in dependency order. */
+/** Theme plugin owns DPR presentation; compiled module resources own CSS installation. */
 import { Context } from '@deepseek-ai/cordis'
-import { afterEach, beforeEach, describe, expect, it, vi, onTestFinished } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { installThemeStyles } from '../src/client/styles.ts'
 
-const PLUGIN_ID = '@deepseek-ai/dsh-client-ui-theme'
 const HAIRLINE_WIDTH = '--dsh-hairline-width'
 const contexts = new Set<Context>()
 let previousWidth: string
@@ -18,7 +17,6 @@ beforeEach(() => {
 afterEach(async () => {
   for (const ctx of contexts) await ctx.fiber.dispose()
   contexts.clear()
-  document.head.querySelectorAll(`style[data-plugin="${PLUGIN_ID}"]`).forEach((node) => { node.remove() })
   if (previousWidth === '') document.documentElement.style.removeProperty(HAIRLINE_WIDTH)
   else document.documentElement.style.setProperty(HAIRLINE_WIDTH, previousWidth, previousPriority)
   vi.restoreAllMocks()
@@ -34,31 +32,12 @@ async function mountStyles() {
 }
 
 describe('ui-theme client styles', () => {
-  it.each(['', 'test-style-nonce'])('mounts owned sheets with the page nonce %j and removes them on dispose', async (nonce) => {
-    const script = document.createElement('script')
-    if (nonce) script.nonce = nonce
-    document.head.append(script)
-    const ctx = new Context()
-    onTestFinished(async () => { await ctx.fiber.dispose(); script.remove() })
-    const fiber = ctx.plugin({
-      apply(scope) { installThemeStyles(scope) },
-    })
-    await fiber.await()
-
-    const styles = [...document.head.querySelectorAll<HTMLStyleElement>(`style[data-plugin="${PLUGIN_ID}"]`)]
-    expect(styles.every(style => style.nonce === nonce)).toBe(true)
-    expect(styles.map(style => style.dataset.pluginCss)).toEqual([
-      `${PLUGIN_ID}/base.css`,
-      `${PLUGIN_ID}/corner-shape.css`,
-      `${PLUGIN_ID}/design-platform.css`,
-      `${PLUGIN_ID}/focus.css`,
-      `${PLUGIN_ID}/onboarding.css`,
-      `${PLUGIN_ID}/scrollbar.css`,
-      `${PLUGIN_ID}/gradient-shadow-text.css`,
-      `${PLUGIN_ID}/shiki.css`,
-    ])
+  it('leaves stylesheet installation to module resources and restores DPR on plugin disposal', async () => {
+    const before = document.querySelectorAll('style, link[rel="stylesheet"]').length
+    const fiber = await mountStyles()
+    expect(document.querySelectorAll('style, link[rel="stylesheet"]')).toHaveLength(before)
+    expect(document.documentElement.style.getPropertyValue(HAIRLINE_WIDTH)).not.toBe('')
     await fiber.dispose()
-    expect(document.head.querySelectorAll(`style[data-plugin="${PLUGIN_ID}"]`)).toHaveLength(0)
     expect(document.documentElement.style.getPropertyValue(HAIRLINE_WIDTH)).toBe(previousWidth)
   })
 
@@ -69,16 +48,15 @@ describe('ui-theme client styles', () => {
     expect(document.documentElement.style.getPropertyValue(HAIRLINE_WIDTH)).toBe('0.5px')
   })
 
-  it('mounts and releases styles without publishing a DPR width for a detached document', async () => {
+  it('acquires no styles or DPR presentation for a detached document', async () => {
     const detached = document.implementation.createHTMLDocument('')
     vi.stubGlobal('document', detached)
     try {
       const fiber = await mountStyles()
       expect(detached.defaultView).toBeNull()
-      expect(detached.head.querySelectorAll(`style[data-plugin="${PLUGIN_ID}"]`)).toHaveLength(8)
+      expect(detached.querySelectorAll('style, link[rel="stylesheet"]')).toHaveLength(0)
       expect(detached.documentElement.style.getPropertyValue(HAIRLINE_WIDTH)).toBe('')
       await fiber.dispose()
-      expect(detached.head.querySelectorAll(`style[data-plugin="${PLUGIN_ID}"]`)).toHaveLength(0)
     } finally {
       vi.unstubAllGlobals()
     }
@@ -93,7 +71,6 @@ describe('ui-theme client styles', () => {
     } finally {
       vi.unstubAllGlobals()
     }
-    expect(document.head.querySelectorAll(`style[data-plugin="${PLUGIN_ID}"]`)).toHaveLength(0)
     expect(document.documentElement.style.getPropertyValue(HAIRLINE_WIDTH)).toBe(previousWidth)
   })
 

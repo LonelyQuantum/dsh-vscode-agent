@@ -5,8 +5,10 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 
 async function main() {
-  const [major, minor] = process.versions.node.split('.').map(Number)
-  if (!(major > 24 || (major === 24 && minor >= 9))) throw new Error('DSH requires Node 24.9+. Configure dsh.nodePath.')
+  const [major, minor, patch] = process.versions.node.split('.').map(Number)
+  const currentLts = major === 24 && (minor > 22 || (minor === 22 && patch >= 3))
+  const currentRelease = major > 26 || (major === 26 && (minor > 13 || (minor === 13 && patch >= 1)))
+  if (!(currentLts || currentRelease)) throw new Error('DSH requires Node ^24.22.3 or >=26.13.1. Configure dsh.nodePath.')
   if (!process.connected) throw new Error('VS Code runtime requires its owning IPC channel')
   const installation = process.argv[2]
   const version = process.argv[3]
@@ -64,9 +66,13 @@ async function run(installation, home, require) {
   process.once('disconnect', () => { void stop() })
   if (!process.connected) void stop()
   const { ctx } = await application
-  if (!stopping && process.connected) process.send({ type: 'ready',
-    url: ctx.connection.authenticatedUrl(`http://127.0.0.1:${ctx.webServer.port}`),
-    injections: ctx.webServer.collectIndexInjections(ctx.connection.browserPeer) })
+  if (!stopping && process.connected) {
+    const entries = []
+    ctx.emit(ctx.webServer, 'webserver/entry-url', `${ctx.webServer.protocol}//127.0.0.1:${ctx.webServer.port}/`, entries)
+    const entry = entries.find(candidate => candidate.label === 'dsh web')
+    if (entry === undefined) throw new Error('VS Code Host requires the token authentication provider')
+    process.send({ type: 'ready', url: entry.url, injections: ctx.webServer.collectIndexInjections(ctx.connection.browserPeer) })
+  }
   await stopped
 }
 
