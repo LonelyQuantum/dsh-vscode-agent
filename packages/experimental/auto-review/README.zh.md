@@ -77,7 +77,7 @@ Auto 在每个受支持调用的 body 执行前审查一次，包括每个已开
 
 [`cordis.patch.yml`](cordis.patch.yml)把本包自身插入为 `auto-review` 行。[`src/index.ts`](src/index.ts)要求 agents、approval、LLM、permission、Session 与 tools 服务，然后在同一个 effect 中安装 preset contribution 和置前的 pre-execute listener。Review 结束后，拒绝会读取 Session 的审批策略：`never` 下为最终拒绝；`ask` 下 listener 先交给后续 pre-execute listener，只有它们放行调用时才返回 tools 流水线的 `ask` 决定，因此后续的拒绝、取消或 `ask`（带自己的理由）优先。`ask` 决定携带英文审计理由，以及由 `src/locales.ts` 提供且保留原始 reviewer 理由的中英日提示文本。[权限 owner](../../interaction/permission-presets/README.zh.md)提供当前身份和进程目录；Auto 使用 Full access 的沙箱值与 `ask` 审批策略，不改变工具定义。
 
-Reviewer 以固定策略作为 system prompt，随后依次发送：一条仅含 cwd 的环境 user 消息、按 surface 顺序每个保留 Session 条目一条消息，最后是待审调用。项目指令出现在其进入 surface 的位置，并带约束角色。首次使用某个已审 schema 的调用之前有一条 `tool-schema` 条目；integration 为存活 Session 记住每次已审调用的 schema，使后续评审在同一位置重复它。原生 schema 来自最新 request header。PTC binding 冻结其 schema，经由调度器传入临时执行元数据；开始与结算事件都不序列化描述或参数 schema。主 agent 的 `system/message` 节点、assistant 正文与 reasoning、tool results 全部排除。外层评审输入是冻结的 `RequestUserInput`，不含持久身份或来源；保留历史在评审文本中仍携带原始来源。[决策记录](../../../.agents/notes/implemented/feature/2026-08-28-auto-review.zh.md)拥有权威、生命周期与 child 继承的理由。
+Reviewer 以固定策略作为 system prompt，随后依次发送：一条仅含 cwd 的环境 user 消息、按 surface 顺序每个保留 Session 条目一条消息，最后是待审调用。项目指令出现在其进入 surface 的位置，并带约束角色。首次使用某个已审 schema 的调用之前有一条 `tool-schema` 条目；integration 为存活 Session 记住每次已审调用的 schema，使后续评审在同一位置重复它。原生 schema 来自最新 request header。PTC binding 冻结其 schema，经由调度器传入临时执行元数据；开始与结算事件都不序列化描述或参数 schema。主 agent 的 `system/message` 节点、assistant 正文与 reasoning、tool results 全部排除。外层评审输入是冻结的 `RequestUserInput`，不含持久身份或来源；保留历史在评审文本中仍携带原始来源。
 
 激活要求配置 `read-only` preset，且 sandbox 为 `read-only`、approval 为 `ask`；缺失或不兼容的 preset 会在公布 Auto 之前失败。运行中卸载先关闭选择与工具准入，中止 review，取消活动 Auto 工作并等待空闲。独占维护操作关闭各 agent 的持久终端后，再经由既有 writer 切换其 Session。Listener 与 contribution 保留至清理结清；清理失败会继续阻止受影响的调用。根上下文关闭跳过权限切换，保留 Auto 供重启恢复。下一次 runtime-context 快照会呈现运行中的权限变更；这些 Auto agent 以外的终端不受影响。持久 Auto Session 缺少完整 integration 时不能发布；重装允许显式重新打开，但不会将 Read Only Session 切回 Auto。[安全卸载决策](../../../.agents/notes/implemented/bug-fix/2026-09-28-auto-review-safe-teardown.zh.md)负责这一生命周期区分。
 
@@ -90,7 +90,6 @@ Reviewer 以固定策略作为 system prompt，随后依次发送：一条仅含
 
 - [实验包](../README.zh.md)——发布策略与依赖隔离。
 - [Web bundle](../../bundle/web-app/README.zh.md)——此 patch 扩展的稳定 profile。
-- [Auto review 决策](../../../.agents/notes/implemented/feature/2026-08-28-auto-review.zh.md)——固定风险策略、权威与生命周期。
 - [Tools](../../core/tools/README.zh.md)——执行、取消与 PTC 结果传播。
 
 -----
@@ -135,7 +134,7 @@ Reviewer 使用最新 `request/header.config` 的 provider 与模型，并沿用
 - Auto 不提供文件沙箱。外层 `run_code` transport 及PTC 程序内直接 Node 效果不经过 inner-tool review。
 - 模型分类可能出错。不提供确定性工具豁免、持久 grant、可配置策略或重试层。
 - 进程内 Auto child 独立审查自身调用。进程外 child 在父委派调用获准后保留原生权限系统。
-- reviewer 在带行级豁免的情况下，通过已废弃的同步 `snapshotEvents()` 读取 Session 动作历史。此前的调用、PTC start 与直接父级的初始 prompt 目前都没有投影或分页读取方，因此迁移按[同步读取决策](../../../.agents/notes/implemented/architecture/2026-09-09-deprecate-synchronous-session-event-reads.zh.md)继续延期。
+- reviewer 在带行级豁免的情况下，通过已废弃的同步 `snapshotEvents()` 读取 Session 动作历史。此前的调用、PTC start 与直接父级的初始 prompt 目前都没有投影或分页读取方，因此迁移按[同步读取规则](../../../docs/defensive-patterns/conversation-and-session.zh.md)继续延期。
 
 <a id="dev-note"></a>
 ### 开发备注

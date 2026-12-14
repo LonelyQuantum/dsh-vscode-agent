@@ -6,6 +6,6 @@
  * @returns Newline-terminated vsce ignore rules; POSIX shims are not part of this Windows-only artifact.
  */
 export function windowsArtifactIgnores(binFiles: readonly string[]): string {
-  return ['**/*.map', '**/.modules.yaml', '**/.pnpm-workspace-state-v1.json',
+  return ['**/*.map', '**/*.pdb', '**/.modules.yaml', '**/.pnpm-workspace-state-v1.json',
     ...binFiles.filter(path => !/\.(?:cmd|ps1|exe)$/i.test(path)).sort(), ''].join('\n')
 }

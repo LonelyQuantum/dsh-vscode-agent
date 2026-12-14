@@ -11,6 +11,9 @@
 /agent-note-build-a-codex-style-vs-code-extension-on-the-shared-dsh-application/proposal:
   en: 33191d31d88d1c1f
   zh: cf28ca6087d47f14
+/agent-note-build-a-codex-style-vs-code-extension-on-the-shared-dsh-application/proposal/dsh-0-3-0-rc2-adaptation-2026-12-14:
+  en: e66cbaec62b6033b
+  zh: cc2fb63bd4b6dbec
 /agent-note-build-a-codex-style-vs-code-extension-on-the-shared-dsh-application/proposal/dsh-0-3-0-rc1-adaptation-2026-12-13:
   en: 529eb927b038918d
   zh: ffb14cd6b880cbc4
@@ -66,8 +69,8 @@
   en: ab8c5aa8a23d7d66
   zh: 1c13d36ed336baad
 /agent-note-build-a-codex-style-vs-code-extension-on-the-shared-dsh-application/proposal/upstream-findings-and-plan-changes:
-  en: 9195495e8f5a0fd6
-  zh: c80e151b314fe074
+  en: 60eb870dd8d563cf
+  zh: 7976d1f18f269826
 /agent-note-build-a-codex-style-vs-code-extension-on-the-shared-dsh-application/proposal/integration-priorities-after-this-update:
   en: ac21e93806c9e8aa
   zh: 236aadbe34b4537a
@@ -96,5 +99,5 @@
   en: 1c80c341b2668b64
   zh: 7f20aa5350b3f27b
 /agent-note-build-a-codex-style-vs-code-extension-on-the-shared-dsh-application/risks:
-  en: 182d7786129c8e9e
-  zh: 6f10cbdfd9769123
+  en: 48ef84675d2c3b7c
+  zh: e6a012601f25a5ad

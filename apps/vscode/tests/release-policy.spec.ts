@@ -20,7 +20,7 @@ it('accepts GitHub preview metadata and refuses SemVer prereleases for Marketpla
 it('identifies the community author and derives the canonical editor identity from the manifest', () => {
   expect(manifest.author).toEqual({ name: 'LonelyQuantum', url: 'https://github.com/LonelyQuantum' })
   expect(manifest.publisher).toBe('LonelyQuantum')
-  expect(manifest.version).toBe('0.0.2-rc.8')
+  expect(manifest.version).toBe('0.0.2-rc.9')
   expect(EXTENSION_ID).toBe(`${manifest.publisher}.${manifest.name}`.toLowerCase())
   expect(EXTENSION_ID).toBe('lonelyquantum.dsh-vscode-agent')
 })
@@ -34,7 +34,7 @@ it('keeps native API setup on the Agent view title key action', () => {
 it('requires disclosure files and rejects environment files, discovery records and source maps', () => {
   expect(artifactProblems(RELEASE_FILES)).toEqual([])
   for (const required of RELEASE_FILES) expect(artifactProblems(RELEASE_FILES.filter(file => file !== required))).toEqual([`Missing release file: ${required}`])
-  for (const file of ['.env', 'runtime/.env.production', 'development.json', 'web/client.js.map',
+  for (const file of ['.env', 'runtime/.env.production', 'development.json', 'web/client.js.map', 'native/CuaProtocol.pdb',
     '.shared-host/endpoint.json', 'runtime/node_modules/.modules.yaml', '.git/config']) {
     expect(artifactProblems([...RELEASE_FILES, file])).toEqual([`Local state or debug artifact must not ship: ${file}`])
   }

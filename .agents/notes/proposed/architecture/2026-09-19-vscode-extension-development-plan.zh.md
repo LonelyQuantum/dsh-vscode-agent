@@ -14,6 +14,12 @@ Status: proposed
 
 保留轻量的 VS Code Extension Host 和带编辑器专用布局的嵌入式 DSH Client。默认每个规范化 Harness 主目录只有一个共享 Desktop profile 后端，两端均可通过共享配置文件运行器启动它；隔离模式仅作为显式选择保留。DSH 负责提供方配置、凭据、对话、权限及执行。首先验证 Windows 本地工作区分发；其他操作系统和远程工作区需要独立里程碑。
 
+### DSH 0.3.0 RC2 适配 — 2026-12-14
+
+RC 分支使用扩展 `0.0.2-rc.9` 适配 DSH `0.3.0-rc.2`。在上游 Web 组合中保留编辑器界面，沿用上游的内置 Computer Use 配置迁移。客户端编译仅包含客户端测试，Host 检查继续覆盖编辑器端到端测试。
+
+用独立安装的 VSIX 验证 Windows 助手、动画程序和共享后台。检查桌面版和扩展能否在原 RC 主目录中读取相同的会话，并保留用户的 Computer Use 设置。
+
 ### DSH 0.3.0 RC1 适配 — 2026-12-13
 
 RC 分支使用扩展 `0.0.2-rc.8` 适配 DSH `0.3.0-rc.1`。复用 Alpha 的 React 19、模型目录和共享审批适配，保留各自的 Harness 主目录。
@@ -323,7 +329,7 @@ N4 之后，在扩展可选产品功能前，优先进行有测量依据的启�
 | [Connection](../../../../packages/client/connection/src/client/index.ts)、[Gateway](../../../../packages/api/gateway/README.zh.md) 和[模块系统](../../../../packages/client/modules/README.zh.md) 包含相对路由、双向流、信任分类及服务端重启后的资源版本修复。 | 保留认证 Fetch/WebSocket 桥接和由库承载的插件事件。通过真实 Webview 重新验证字节传输、取消、动态资源、活动轮次重连和插件重建。 |
 | [Agent 预设](../../../../packages/preset/agent-preset/README.zh.md) 改用 profile YAML；[Web 组合包](../../../../packages/bundle/web-app/package.json) 声明有序补丁文件。 | VS Code 层继续叠加在完整 Web 组合包之上。验证安装后的预设资源、新 profile 启动及已有 profile 协调；不向扩展复制旧预设清单。 |
 | [审批](../../../../packages/client/ui-approval/README.zh.md) 增加本地化说明及自动审查修复；[压缩](../../../../packages/compaction/compaction-basic/README.zh.md) 预留模型输出容量和余量。 | 通过共享控件重跑人工审批、自动审查、取消和压缩验收。这些仍是 DSH 能力，不在扩展内重新实现。 |
-| [带超时的用户提问](../../implemented/architecture/2026-09-19-timed-user-question-two-settlements.zh.md)为实验性可选功能；普通 [ask-user](../../../../packages/interaction/tool-ask-user/README.zh.md) 仍等待回答或取消。 | 不隐式开启可选行为。带超时及迟到回答的行为与普通反问、计划审查分别验证。 |
+| 带超时的用户提问为实验性可选功能；普通 [ask-user](../../../../packages/interaction/tool-ask-user/README.zh.md) 仍等待回答或取消。 | 不隐式开启可选行为。带超时及迟到回答的行为与普通反问、计划审查分别验证。 |
 | [审查 UI](../../../../packages/client/ui-deliverables/README.zh.md) 增加文件悬停预览、应用选择、语法高亮和滚动修复。 | 保留上游 Web/Sidebar 行为，并存可选 `ConversationEditor` 服务及有界捕获内容路由。原生 diff 仍为只读，受 Host 生命周期限制。 |
 | [共享运行时准备](../../../../scripts/primary-runtime/prepare.ts) 替代 Desktop 专属辅助代码；工作区依赖采用精确 DSH 发行范围。 | 将开发时 pnpm 共享迁至共享运行时所有者，保留仅 Python 载荷支持，对齐扩展包版本和范围，重新生成生产依赖集合。VS Code 继续使用外部 Node。 |
 | [快捷键](../../../../packages/client/shortcuts/README.zh.md)、插件设置及工具/进程分组改变了共享交互界面。 | 验收新产物前重新检查 VS Code 快捷键冲突、焦点、菜单、明暗/高对比度配色和 320/420 px 宽度。语音和自动化保持可选，不作为发行前提。 |
@@ -448,4 +454,4 @@ Webview CSP 和来源规则可能阻止直接复用 Electron 的资源及身份�
 
 当前变更记录器仅在会话存活时保留摘要及捕获字节，并发的用户或外部编辑可能进入轮次工作区比较。这是审查证据，不是 agent 独占修改的归因，也不是安全的回滚事务。持久化审查及应用和撤销需要独立的冲突与持久化设计。
 
-上游 API 和插件组合尚未稳定。[LogicalSession 提案](2026-09-06-logical-session-storage-rebuild.zh.md) 是拟议工作，不是实现依赖。使用当前 Remote 及投影 API，固定经过验证的基线，并在每个里程碑前重新评估上游。引用的 Desktop、启动、流、Factory 和展示决策仍具有独立价值；此 VS Code 提案不取代它们。
+上游 API 和插件组合尚未稳定。上游已否决 LogicalSession 提案。使用当前 Remote 及投影 API，固定经过验证的基线，并在每个里程碑前重新评估上游。引用的 Desktop、启动、流、Factory 和展示决策仍具有独立价值；此 VS Code 提案不取代它们。

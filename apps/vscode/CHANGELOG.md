@@ -4,6 +4,7 @@ English | [中文](CHANGELOG.zh.md)
 
 ## Unreleased
 
+- Adapt extension `0.0.2-rc.9` to DSH `0.3.0-rc.2`. Bundle the Windows helper and animator for built-in Computer Use and update their `System.Text.Json` dependency to `11.0.1`.
 - Adapt extension `0.0.2-rc.8` to DSH `0.3.0-rc.1` with the current model catalog, React 19, and the shared Host.
 
 - Adapt the RC line to DSH `0.2.2-rc.5` as extension `0.0.2-rc.7`. Automatic search chooses DeepSeek server-side search for DeepSeek model routes and DeepSeek Search API for other routes.
