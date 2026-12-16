@@ -46,7 +46,7 @@ it('renders shared conversation content and persists the selected session', () =
   expect(screen.getByText('Shared conversation')).toBeTruthy()
   expect(factory).toHaveBeenCalledWith('conversation.content', {
     variant: 'embedded', phase: 'active', hero: false, onWorkspaceSelected: expect.any(Function),
-  }, undefined)
+  })
   expect(props.selected).toHaveBeenCalledWith(sessionId)
   expect(props.ready).toHaveBeenCalledOnce()
   fireEvent.click(screen.getByRole('button', { name: en.backToList }))
@@ -121,7 +121,8 @@ it('shows the empty all-conversations list above the new-message composer withou
   const call = factory.mock.calls.at(-1)!
   expect(call[0]).toBe('conversation.content')
   expect(call[1]).toHaveProperty('hero', false)
-  expect(call[2]).toHaveProperty('slots.views', expect.any(Function))
+  // Replacing the views slot also removes the shared draft persistence effect.
+  expect(call[2]).toBeUndefined()
 })
 
 it('aborts pending capture when returning to the list begins', () => {
