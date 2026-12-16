@@ -24,6 +24,8 @@ The initial list shows conversations for the current workspace, or all conversat
 
 Tool permissions apply to model actions; review prompts and file diffs before granting access. A trusted agent can read files, run commands and modify the workspace according to its selected permissions. Enable only plugins you trust. After a backend crash, use **DSH: Restart Runtime**; the extension does not resend your message automatically.
 
+Computer Use is on by default on Windows. Selecting **Got it** closes the introduction. Review application access requests separately. To turn the feature off, open **Plugins → Built-in plugin settings → Computer use** in Desktop using the same Harness home.
+
 ## Preview limits and support
 
 The VSIX includes the Node Host, client assets, Office conversion tools and packaged Office skills. Office authoring uses the user Python environment when VS Code starts the backend independently. A matching Desktop can supply bundled Python dependencies. Install a compatible external Node to run the extension. This is a community preview, not a security certification or a promise that arbitrary plugins are safe.

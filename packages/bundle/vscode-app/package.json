@@ -1,7 +1,7 @@
 {
   "name": "@deepseek-ai/dsh-vscode-app",
   "description": "VS Code presentation layer over the shared Web composition",
-  "version": "0.3.0-rc.2",
+  "version": "0.3.0-rc.3",
   "publishConfig": {
     "access": "public"
   },

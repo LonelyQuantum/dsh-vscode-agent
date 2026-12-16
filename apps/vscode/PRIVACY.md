@@ -16,6 +16,8 @@ Sending a prompt can transmit messages, selected editor context, attachments, to
 
 Office tools authorize source files through the shared filesystem service and parse them with LibreOffice Kit in the Host process, using the operating-system account permissions of that process.
 
+Computer Use is on by default on Windows. After you grant application access, tool results can include window contents and screenshots in requests to the model provider. Application permissions are separate from the Session tool approval policy. Clients using the same Harness home share permission records.
+
 ## Product analytics
 
 New shared homes initialized by either community client disable product analytics. Existing profiles retain their policy, including an enabled upstream default; attaching this extension does not disable collection in an existing backend. When enabled, Desktop interactions and Host compaction events can reach DeepSeek's product collector, separately from Session feedback. The [product policy](../../packages/client/product-analytics/README.md) lists fields and timing. `DSH_TELEMETRY_DISABLED` does not disable this product exporter; change the profile's `product-analytics` configuration instead. Model requests and tool networking are unaffected.

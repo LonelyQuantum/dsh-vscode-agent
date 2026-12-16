@@ -16,6 +16,8 @@
 
 Office 工具通过共享文件系统服务授权源文件，并在 Host 进程中使用 LibreOffice Kit 解析文档，采用该进程所属操作系统账户的权限。
 
+Windows 默认开启自动电脑操作。获准访问应用后，工具返回的窗口内容和截图可能随模型请求发送给提供方。应用授权独立于会话的工具审批策略。使用同一主目录的客户端共享授权记录。
+
 ## 产品分析
 
 任一社区客户端初始化的新共享主目录均禁用产品分析。已有 profile 保留其策略，包括已开启的上游默认值；连接本扩展不会禁用已有后端的采集。启用时，Desktop 交互及 Host 上下文压缩事件可能发送到 DeepSeek 产品收集服务，与会话反馈独立。[产品策略](../../packages/client/product-analytics/README.zh.md)列出字段及触发时机。`DSH_TELEMETRY_DISABLED` 不禁用此产品导出器；应修改 profile 的 `product-analytics` 配置。模型请求和工具联网不受影响。
