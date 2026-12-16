@@ -18,7 +18,7 @@ Keep a thin VS Code Extension Host and an embedded DSH Client with an editor-spe
 
 Extension `0.0.2-rc.10` uses DSH `0.3.0-rc.3`. Preserve explicit [Computer Use settings](../../../../docs/upgrade-guide/v0.3.0-rc.2/cua-default-enabled/guide.md). The built-in [Chat preset](../../../../docs/upgrade-guide/v0.3.0-rc.2/chat-tools/guide.md) offers only web tools. Use Standard mode to edit files.
 
-Use a temporary home to check that two editor windows and Desktop show and dismiss the same first-use notice. Check its icon and button in a narrow sidebar and verify application consent and file approvals separately.
+Windows VSIX SHA-256 `602f75f0ada43ad89c3e8a2234e382aa003fc46d38109b00596d8745f1309533`. Both editor windows and Desktop showed the same Computer Use notice. Dismissing it on one client cleared it on all three. Shared startup, migration and competing file approvals passed. The installed extension passed mock provider setup, draft recovery, keyboard and selection checks, public asset loading, and large uploads. Browser replay also restored the unsent command and editor capture across a Host release notice and reload. This run did not verify live model calls, application consent, Workspace Trust, the security suite or crash recovery.
 
 ### DSH 0.3.0 RC2 adaptation — 2026-12-14
 
