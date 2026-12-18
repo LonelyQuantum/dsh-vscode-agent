@@ -18,6 +18,8 @@ Keep a thin VS Code Extension Host and an embedded DSH Client with an editor-spe
 
 Extension `0.0.2-rc.11` uses DSH `0.3.0-rc.4`. The model schema still requests a Bash description. Execution and replay accept an omitted description. Use the shared terminal card to display recorded commands and output in the sidebar.
 
+Windows VSIX SHA-256 `197302ea46c22b854c1ae187661ea51b2dab3072f89061f23975f96671dfd5bc`. Browser replay showed the saved Bash command and output at widths of 320 and 420 pixels. Shared startup, migration and competing approvals passed. The installed extension passed mock provider setup, draft recovery, file transfer, keyboard and selection checks. This run did not exercise live providers, Workspace Trust, the security suite or crash recovery.
+
 ### DSH 0.3.0 RC3 adaptation — 2026-12-16
 
 Extension `0.0.2-rc.10` uses DSH `0.3.0-rc.3`. Preserve explicit [Computer Use settings](../../../../docs/upgrade-guide/v0.3.0-rc.2/cua-default-enabled/guide.md). The built-in [Chat preset](../../../../docs/upgrade-guide/v0.3.0-rc.2/chat-tools/guide.md) offers only web tools. Use Standard mode to edit files.
