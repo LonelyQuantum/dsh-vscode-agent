@@ -14,6 +14,10 @@ Maintain separate alpha and RC development lines, initially targeting official `
 
 Keep a thin VS Code Extension Host and an embedded DSH Client with an editor-specific layout. Default to one shared Desktop-profile backend per canonical Harness home, started by either native client through the shared profile runner; retain isolated mode only as an explicit choice. DSH owns provider configuration, credentials, conversations, permissions, and execution. Qualify Windows local-workspace distribution first; additional operating systems and remote workspaces require separate milestones.
 
+### DSH 0.3.0 RC4 adaptation — 2026-12-18
+
+Extension `0.0.2-rc.11` uses DSH `0.3.0-rc.4`. The model schema still requests a Bash description. Execution and replay accept an omitted description. Use the shared terminal card to display recorded commands and output in the sidebar.
+
 ### DSH 0.3.0 RC3 adaptation — 2026-12-16
 
 Extension `0.0.2-rc.10` uses DSH `0.3.0-rc.3`. Preserve explicit [Computer Use settings](../../../../docs/upgrade-guide/v0.3.0-rc.2/cua-default-enabled/guide.md). The built-in [Chat preset](../../../../docs/upgrade-guide/v0.3.0-rc.2/chat-tools/guide.md) offers only web tools. Use Standard mode to edit files.

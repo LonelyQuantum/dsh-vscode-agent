@@ -14,6 +14,10 @@ Status: proposed
 
 保留轻量的 VS Code Extension Host 和带编辑器专用布局的嵌入式 DSH Client。默认每个规范化 Harness 主目录只有一个共享 Desktop profile 后端，两端均可通过共享配置文件运行器启动它；隔离模式仅作为显式选择保留。DSH 负责提供方配置、凭据、对话、权限及执行。首先验证 Windows 本地工作区分发；其他操作系统和远程工作区需要独立里程碑。
 
+### DSH 0.3.0 RC4 适配 — 2026-12-18
+
+扩展 `0.0.2-rc.11` 使用 DSH `0.3.0-rc.4`。模型仍需提供 Bash 命令描述。执行和回放时允许缺少描述。侧栏使用共享终端卡片显示历史命令和输出。
+
 ### DSH 0.3.0 RC3 适配 — 2026-12-16
 
 扩展 `0.0.2-rc.10` 使用 DSH `0.3.0-rc.3`。保留用户对[自动电脑操作](../../../../docs/upgrade-guide/v0.3.0-rc.2/cua-default-enabled/guide.zh.md)的显式设置。内置[聊天预设](../../../../docs/upgrade-guide/v0.3.0-rc.2/chat-tools/guide.zh.md)只提供网页工具，编辑文件请使用标准模式。

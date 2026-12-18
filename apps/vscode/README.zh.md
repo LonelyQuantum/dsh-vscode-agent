@@ -6,7 +6,7 @@
 
 ## 启动预览
 
-此 RC 开发线以扩展 `0.0.2-rc.10` 适配 DSH `0.3.0-rc.3`。各开发线通过 `dsh.desktopHome` 使用独立的 Harness 主目录，共享时配对本 fork 匹配版本的 Desktop。保留已有会话代际，并在主目录副本上验证升级。各存储及 profile 格式的降级兼容性需要独立于 Session V4 评估。更新 DSH 基线后重新构建，并分别验收源码及生成的 VSIX。升级旧 RC 主目录前，阅读[搜索提供方迁移](../../docs/upgrade-guide/v0.2.2-rc.4/web-search-deepseek-model-default/guide.zh.md)、[定时任务存储迁移](../../docs/upgrade-guide/v0.2.2-alpha.2/schedule-remote-host-tasks/guide.zh.md)和[统一工作树入口](../../docs/upgrade-guide/v0.2.2-alpha.2/forge-worktree-entry/guide.zh.md)指南。 DeepSeek 会话导入是可选的 Desktop/Web 侧栏功能；本扩展保留聊天布局，并通过匹配的共享后端读取导入会话。
+此 RC 开发线以扩展 `0.0.2-rc.11` 适配 DSH `0.3.0-rc.4`。各开发线通过 `dsh.desktopHome` 使用独立的 Harness 主目录，共享时配对本 fork 匹配版本的 Desktop。保留已有会话代际，并在主目录副本上验证升级。各存储及 profile 格式的降级兼容性需要独立于 Session V4 评估。更新 DSH 基线后重新构建，并分别验收源码及生成的 VSIX。升级旧 RC 主目录前，阅读[搜索提供方迁移](../../docs/upgrade-guide/v0.2.2-rc.4/web-search-deepseek-model-default/guide.zh.md)、[定时任务存储迁移](../../docs/upgrade-guide/v0.2.2-alpha.2/schedule-remote-host-tasks/guide.zh.md)和[统一工作树入口](../../docs/upgrade-guide/v0.2.2-alpha.2/forge-worktree-entry/guide.zh.md)指南。 DeepSeek 会话导入是可选的 Desktop/Web 侧栏功能；本扩展保留聊天布局，并通过匹配的共享后端读取导入会话。
 
 需要桌面版 VS Code 1.106 或更新版本，以及一个已信任的本地文件夹；编辑器自行冷启动或独立模式还需要满足 `^24.22.3 || >=26.13.1` 的 Node。在仓库根目录先构建共享应用，再构建扩展：
 
@@ -29,11 +29,11 @@ pnpm.cmd run dev:vscode
 
 面向社区用户的安装与数据处理说明位于[介绍页](MARKETPLACE.zh.md)和[隐私说明](PRIVACY.zh.md)。[发布清单](RELEASING.zh.md)将包校验与发布者注册、安装后的编辑器验收分开说明。
 
-打包 Windows 版 Computer Use 组件需要 .NET 10 SDK 和 Visual Studio C++ 生成工具。安装生成的 VSIX 无需这两套工具。构建共享应用后，运行 `pnpm.cmd run package:vscode`。本地产物为 `apps/vscode/lib/dsh-vscode-agent-0.0.2-rc.10-dsh-0.3.0-rc.3-win32-x64.vsix`；通过 VS Code 的 **扩展: 从 VSIX 安装** 命令安装。打包使用本地 npm tarball 和隔离的生产依赖安装，包含必需的 peer 和 Client 注入包。包内包含共享 Node Host、Web 组合、Office 转换工具及打包的 Office 技能。独立运行时，Office 编写使用用户 Python 环境；匹配版本的 Desktop 可提供其内置 Python 依赖。打包运行时清单记录生产依赖集合。客户端 JavaScript 不包含构建机器的调试路径注释，但保留许可证文本；Windows VSIX 不包含 source map、本机 pnpm 记录或 POSIX 启动脚本。仍需兼容的外部 Node。不执行 Marketplace 发布或签名。
+打包 Windows 版 Computer Use 组件需要 .NET 10 SDK 和 Visual Studio C++ 生成工具。安装生成的 VSIX 无需这两套工具。构建共享应用后，运行 `pnpm.cmd run package:vscode`。本地产物为 `apps/vscode/lib/dsh-vscode-agent-0.0.2-rc.11-dsh-0.3.0-rc.4-win32-x64.vsix`；通过 VS Code 的 **扩展: 从 VSIX 安装** 命令安装。打包使用本地 npm tarball 和隔离的生产依赖安装，包含必需的 peer 和 Client 注入包。包内包含共享 Node Host、Web 组合、Office 转换工具及打包的 Office 技能。独立运行时，Office 编写使用用户 Python 环境；匹配版本的 Desktop 可提供其内置 Python 依赖。打包运行时清单记录生产依赖集合。客户端 JavaScript 不包含构建机器的调试路径注释，但保留许可证文本；Windows VSIX 不包含 source map、本机 pnpm 记录或 POSIX 启动脚本。仍需兼容的外部 Node。不执行 Marketplace 发布或签名。
 
 打包的客户端资源与 DSH 包记录匹配版本。`runtime.json` 记录平台、架构、包版本和生产锁文件摘要。启动器拒绝版本或平台不匹配，打包元数据无效时不会回退到源码仓库。启动器在加载模块前规范化安装路径，使 Windows 盘符别名共享 DSH 的模块状态。`dsh.repositoryPath` 仅适用于源码开发。构建只替换自己生成的扩展暂存目录；重新构建前请停止开发窗口。
 
-产物冒烟测试将 VSIX 安装到仓库外的临时扩展目录并检查已安装文件：`node apps/vscode/scripts/test-extension.mjs "C:/path/to/Microsoft VS Code/Code.exe" --vsix apps/vscode/lib/dsh-vscode-agent-0.0.2-rc.10-dsh-0.3.0-rc.3-win32-x64.vsix --fresh-shared`。它在未注册 Desktop 的空测试主目录中启动默认共享后台，再检查重启、崩溃恢复和最终进程退出。它不会修改用户日常使用的 VS Code 安装。
+产物冒烟测试将 VSIX 安装到仓库外的临时扩展目录并检查已安装文件：`node apps/vscode/scripts/test-extension.mjs "C:/path/to/Microsoft VS Code/Code.exe" --vsix apps/vscode/lib/dsh-vscode-agent-0.0.2-rc.11-dsh-0.3.0-rc.4-win32-x64.vsix --fresh-shared`。它在未注册 Desktop 的空测试主目录中启动默认共享后台，再检查重启、崩溃恢复和最终进程退出。它不会修改用户日常使用的 VS Code 安装。
 
 <a id="editor-context"></a>
 ## 编辑器上下文
