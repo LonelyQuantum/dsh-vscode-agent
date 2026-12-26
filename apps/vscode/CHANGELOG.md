@@ -4,6 +4,7 @@ English | [中文](CHANGELOG.zh.md)
 
 ## Unreleased
 
+- Adapt extension `0.0.2-rc.12` to DSH `0.3.0-rc.5`. PowerShell accepts commands without a description. When a Bash or PowerShell command times out and continues in the background, the sidebar shows the output so far without inferring an exit code.
 - Adapt extension `0.0.2-rc.11` to DSH `0.3.0-rc.4`. Bash can run a command without a description. The terminal card uses the command as its summary when a saved result identifies a one-shot Bash call.
 - Adapt extension `0.0.2-rc.10` to DSH `0.3.0-rc.3`. Computer Use is on by default on Windows and introduces itself in the composer on first application selection. The built-in Chat preset limits tools to web search and fetch.
 - Adapt extension `0.0.2-rc.9` to DSH `0.3.0-rc.2`. Bundle the Windows helper and animator for built-in Computer Use and update their `System.Text.Json` dependency to `11.0.1`.

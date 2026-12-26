@@ -15,12 +15,16 @@ it('keeps grouped tool results accessible at editor sidebar widths', async () =>
     const id = await seedSession(scaffold,
       await readFile(new URL('../../../snapshots/web/tool-details/session.v3.jsonl', import.meta.url), 'utf8'),
       'vscode-tool-groups', 'standard')
-    const shellId = await seedSession(scaffold,
-      await readFile(new URL('../../../snapshots/session/bash-tool-turn/session.v4.jsonl', import.meta.url), 'utf8'),
-      'vscode-bash-without-description', 'standard')
     const workspace = await scaffold.ctx.workspaceRegistry.create(scaffold.workspaceCwd)
     await workspace.attachSession(id)
-    await workspace.attachSession(shellId)
+    const shells = [
+      { fixture: 'bash-tool-turn', command: 'echo TERMINAL_OK', output: 'TERMINAL_OK' },
+      { fixture: 'pwsh-omitted-description', command: "[Console]::Out.Write('PWSH_OK')", output: 'PWSH_OK' },
+    ]
+    for (const { fixture } of shells) {
+      const recording = new URL(`../../../snapshots/session/${fixture}/session.v4.jsonl`, import.meta.url)
+      await workspace.attachSession(await seedSession(scaffold, await readFile(recording, 'utf8'), fixture, 'standard'))
+    }
     const browser = await chromium.launch(process.env.DSH_VSCODE_TEST_BROWSER === 'msedge' ? { channel: 'msedge' } : {})
     try {
       const page = await browser.newPage({ viewport: { width: 320, height: 900 }, locale: 'en-US', timezoneId: 'Asia/Shanghai' })
@@ -55,20 +59,22 @@ it('keeps grouped tool results accessible at editor sidebar widths', async () =>
         expect(await tool.isVisible()).toBe(false)
         expect(await process.evaluate(element => document.activeElement === element)).toBe(true)
       }
-      // This saved one-shot Bash call has a recorded cwd but no description.
-      await root.getByRole('button', { name: 'Back to conversations', exact: true }).click()
-      await root.locator(`nav button[data-session-id="${shellId}"]`).click()
-      const shell = root.locator('[data-variant="bash"]')
-      await shell.waitFor({ state: 'attached', timeout: 15_000 })
-      await expandOwningTurnProcess(page, shell)
-      expect(await shell.innerText()).toContain('echo TERMINAL_OK')
-      await shell.getByRole('button', { expanded: false }).first().click({ timeout: 10_000 })
-      const terminal = shell.locator('[data-terminal]')
-      await terminal.waitFor({ timeout: 10_000 })
-      for (const width of [320, 420]) {
-        await page.setViewportSize({ width, height: 900 })
-        expect(await terminal.innerText()).toContain('TERMINAL_OK')
-        expect(await root.evaluate(element => element.scrollWidth <= element.clientWidth)).toBe(true)
+      // One-shot calls without a description must still expand as terminal cards.
+      for (const { fixture, command, output } of shells) {
+        await root.getByRole('button', { name: 'Back to conversations', exact: true }).click()
+        await root.locator(`nav button[data-session-id="${fixture}"]`).click()
+        const shell = root.locator('[data-variant="bash"]')
+        await shell.waitFor({ state: 'attached', timeout: 15_000 })
+        await expandOwningTurnProcess(page, shell)
+        expect(await shell.innerText()).toContain(command)
+        await shell.getByRole('button', { expanded: false }).first().click({ timeout: 10_000 })
+        const terminal = shell.locator('[data-terminal]')
+        await terminal.waitFor({ timeout: 10_000 })
+        for (const width of [320, 420]) {
+          await page.setViewportSize({ width, height: 900 })
+          expect(await terminal.innerText()).toContain(output)
+          expect(await root.evaluate(element => element.scrollWidth <= element.clientWidth)).toBe(true)
+        }
       }
       expect(tripwire.pageErrors).toEqual([])
       expect(tripwire.warnings).toEqual([])
