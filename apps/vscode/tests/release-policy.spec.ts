@@ -34,7 +34,7 @@ it('keeps native API setup on the Agent view title key action', () => {
 it('requires disclosure files and rejects environment files, discovery records and source maps', () => {
   expect(artifactProblems(RELEASE_FILES)).toEqual([])
   for (const required of RELEASE_FILES) expect(artifactProblems(RELEASE_FILES.filter(file => file !== required))).toEqual([`Missing release file: ${required}`])
-  for (const file of ['.env', 'runtime/.env.production', 'development.json', 'web/client.js.map', 'native/CuaProtocol.pdb',
+  for (const file of ['.env', 'runtime/.env.production', 'development.json', 'web/client.js.map', 'native/CuaProtocol.pdb', 'native/dsh-cua-windows.log',
     '.shared-host/endpoint.json', 'runtime/node_modules/.modules.yaml', '.git/config']) {
     expect(artifactProblems([...RELEASE_FILES, file])).toEqual([`Local state or debug artifact must not ship: ${file}`])
   }

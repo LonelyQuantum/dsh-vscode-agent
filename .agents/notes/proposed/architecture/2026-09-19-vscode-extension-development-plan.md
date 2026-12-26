@@ -18,6 +18,8 @@ Keep a thin VS Code Extension Host and an embedded DSH Client with an editor-spe
 
 Extension `0.0.2-rc.12` uses DSH `0.3.0-rc.5`. Keep the shared terminal card for one-shot PowerShell calls with a recorded working directory. Verify that a command moved to the background does not show a final exit status.
 
+Windows x64 qualification on 2026-12-26 covered 357 unit tests, five browser replays, five shared runtime checks, and isolated VSIX onboarding and editor UX. Exclude runtime logs and reject them during packaging. The installed client read the existing session list through Desktop RC5. The VSIX SHA-256 is `5b86b785c8998dd9ba4bf977b6dda62826753434d3be4a03fe6136c85ad7c862`. This run used recorded or simulated model responses. It did not repeat live-provider, trust, full security or crash-recovery tests.
+
 ### DSH 0.3.0 RC4 adaptation — 2026-12-18
 
 Extension `0.0.2-rc.11` uses DSH `0.3.0-rc.4`. The model schema still requests a Bash description. Execution and replay accept an omitted description. Use the shared terminal card to display recorded commands and output in the sidebar.

@@ -48,6 +48,6 @@ export function artifactProblems(files: readonly string[]): string[] {
     ...files.filter(file => /(^|\/)(?:\.git|\.shared-host)\//.test(file)
       || /(^|\/)(?:\.env(?:\.(?:local|production|development))?|development\.json)$/.test(file)
       || /(^|\/)(?:\.modules\.yaml|\.pnpm-workspace-state-v1\.json)$/.test(file)
-      || /\.(?:map|pdb)$/i.test(file)).map(file => `Local state or debug artifact must not ship: ${file}`),
+      || /\.(?:map|pdb|log)$/i.test(file)).map(file => `Local state or debug artifact must not ship: ${file}`),
   ]
 }
