@@ -215,7 +215,7 @@ describe.skipIf(MODE === 'record')('web e2e: composer interrupt for a running co
       acknowledgeReloadConnectionLoss(tripwire, warningStart)
       await (await showSessionPanel(page))
         .locator('[data-session-panel-activities="subagents"] [data-activity-row]')
-        .filter({ hasText: LABEL }).getByRole('button').press('Enter')
+        .getByRole('button').filter({ hasText: LABEL }).press('Enter')
       await dismissSessionPanel(page)
       const input = page.locator('[data-composer-input]').first()
       await input.waitFor({ timeout: 15_000 })
@@ -277,7 +277,7 @@ describe.skipIf(MODE === 'record')('web e2e: composer interrupt for a running co
       .getByRole('button').first().click()
     await (await showSessionPanel(page))
       .locator('[data-session-panel-activities="subagents"] [data-activity-row]')
-      .filter({ hasText: LABEL }).getByRole('button').press('Enter')
+      .getByRole('button').filter({ hasText: LABEL }).press('Enter')
     await dismissSessionPanel(page)
     // A live continuable child advertises the ordinary steer-all gesture, so
     // that placeholder is the composer's accessible name in this window. It
@@ -349,15 +349,15 @@ describe.skipIf(MODE === 'record')('web e2e: composer interrupt for a running co
     await aborted
 
     // Parked: the Activation stays resident and idle with the retained
-    // follow-up; the primary returns to Send without a new turn starting.
+    // follow-up; the primary offers Resume queue without a new turn starting.
     await expect.poll(() => scaffold.ctx.agents.get(childId)?.status, { timeout: 15_000 }).toBe('idle')
     const child = scaffold.ctx.agents.get(childId)
     expect(child).toBeDefined()
     expect(child!.inbox.nextTurn).toHaveLength(3)
     expect(child!.session.snapshotEvents().filter(event => event.type === 'turn/start')).toHaveLength(2)
-    await page.getByRole('button', { name: 'Send message' }).waitFor({ timeout: 15_000 })
+    await page.getByRole('button', { name: 'Resume queue' }).waitFor({ timeout: 15_000 })
 
-    // Only the waking send resumes the parked queue, FIFO, to settlement.
+    // A waking send resumes the parked queue, FIFO, to settlement.
     await input.fill(WAKING)
     await input.press('Enter')
     await expect.poll(() => page.getByText(REARMED_ANSWER, { exact: true }).count(), { timeout: 30_000 }).toBe(1)

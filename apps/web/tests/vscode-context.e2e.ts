@@ -3,6 +3,7 @@ import { fileURLToPath } from 'node:url'
 import { readFile } from 'node:fs/promises'
 import { chromium } from 'playwright'
 import { expect, it } from 'vitest'
+import { parseRemoteStreamClientMessage, parseRemoteStreamServerMessage } from '@deepseek-ai/dsh-api-gateway/stream-protocol'
 import { compareOrRefreshGolden, fixtureUserPrompts, launchWebScaffold, seedSession, webSnapshotMode } from './scaffold.ts'
 import { writeComposerDraft } from './support.ts'
 
@@ -13,20 +14,26 @@ it('retains claimed commands and editor captures through a Host release notice a
   context.onTestFinished(() => scaffold.close())
   const browser = await chromium.launch(process.env.DSH_VSCODE_TEST_BROWSER === 'msedge' ? { channel: 'msedge' } : {})
   const page = await browser.newPage({ viewport: { width: 390, height: 900 }, locale: 'en-US' })
-  const announced = Promise.withResolvers<undefined>()
-  const streamEntered = Promise.withResolvers<undefined>()
-  context.onTestFinished(async () => {
-    announced.resolve(undefined)
-    try { await page.unrouteAll({ behavior: 'wait' }) }
-    finally { await browser.close() }
-  })
-  await page.route('**/plugins/events', async (route) => {
-    streamEntered.resolve(undefined)
-    await announced.promise
-    const graph = scaffold.ctx.clientModules.graph()
-    await route.fulfill({ contentType: 'text/event-stream', body: `data: ${JSON.stringify({ type: 'graph',
-      graph: { ...graph, release: { version: graph.release?.version ?? 'fixture', commit: 'fixture-next-build' },
-        entries: [] } })}\n\n` })
+  context.onTestFinished(() => browser.close())
+  // Keep the real baseline and other logical streams. Announce a new build only after the draft is focused.
+  let announce: (() => void) | undefined
+  await page.routeWebSocket('**/api/remote.mux', (socket) => {
+    const server = socket.connectToServer()
+    let pluginStream: string | undefined
+    socket.onMessage((message) => {
+      const frame = parseRemoteStreamClientMessage(String(message))
+      if (frame.type === 'open' && frame.endpoint === 'pluginEvents/follow') pluginStream = frame.streamId
+      server.send(message)
+    })
+    server.onMessage((message) => {
+      const frame = parseRemoteStreamServerMessage(String(message))
+      socket.send(message)
+      if (frame.type !== 'item' || frame.streamId !== pluginStream) return
+      const graph = scaffold.ctx.clientModules.graph()
+      announce = () => socket.send(JSON.stringify({ ...frame, value: { type: 'graph',
+        graph: { ...graph, release: { version: graph.release?.version ?? 'fixture', commit: 'fixture-next-build' },
+          entries: [] } } }))
+    })
   })
   await page.addInitScript((workspace) => {
     Reflect.set(globalThis, '__DSH_VSCODE__', { workspace: () => workspace,
@@ -39,7 +46,7 @@ it('retains claimed commands and editor captures through a Host release notice a
   const root = page.locator('[data-vscode-conversation]')
   const input = root.locator('[data-composer-input][contenteditable="true"]').first()
   await input.waitFor()
-  await streamEntered.promise
+  await expect.poll(() => announce, { timeout: 15_000 }).toBeTypeOf('function')
   await writeComposerDraft(page, input, '/')
   await page.getByRole('option', { name: 'Goal Set or view the goal for a long-running task', exact: true }).click()
   await input.press('End')
@@ -62,7 +69,7 @@ it('retains claimed commands and editor captures through a Host release notice a
   await input.locator('[data-composer-chip="editor-context"]').waitFor()
   const before = await input.innerText()
   await input.focus()
-  announced.resolve(undefined)
+  announce!()
   const notice = page.getByRole('status').filter({ hasText: 'The shared backend changed versions' })
   await notice.waitFor()
   expect(await page.getByRole('dialog').count()).toBe(0)
@@ -80,7 +87,6 @@ it('retains claimed commands and editor captures through a Host release notice a
       return value !== null && value.includes('unsent objective')
         && value.includes('UNSENT_EDITOR_CAPTURE') && value.includes('"command"')
     }))).toBe(true)
-  await page.unroute('**/plugins/events')
   await page.reload()
   await input.locator('[data-composer-command]').waitFor()
   expect(await input.locator('[data-composer-command]').textContent()).toBe('/goal')

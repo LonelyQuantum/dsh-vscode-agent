@@ -26,6 +26,7 @@ import {
 } from '@deepseek-ai/dsh-client-ui-chat/client'
 import { RemoteError } from '@deepseek-ai/dsh-typert-protocol'
 import type { SessionWireEvent } from '@deepseek-ai/dsh-api-session-controller/types'
+import { sessionExecutionHost, sessionFilePath } from '../src/client/file-path.ts'
 import { SessionSeq, type SessionId } from '@deepseek-ai/dsh-session/types'
 import type { WorkspaceId } from '@deepseek-ai/dsh-workspace/types'
 import { createChatStore } from '../src/client/stores.ts'
@@ -337,6 +338,30 @@ describe('Chat inject API', () => {
     await injected.openFile('src/a.ts', { line: 7 })
     expect(b.sidebarRight.openResource).toHaveBeenLastCalledWith('dsh-resource://file/session/root-1//proj/src/a.ts', { params: { line: 7 } })
     await b.runtime.dispose()
+  })
+
+  it('opens local paths in the editor but keeps execution host paths on that host', async () => {
+    const b = await bench()
+    const openFile = vi.fn(async () => {})
+    b.runtime.ctx.provide('conversationEditor', { openFile, openChanges: vi.fn() })
+    const { injected } = b.chatViewApi(b.rootReference)
+    await injected.openFile('src/a.ts', { line: 7 })
+    expect(openFile).toHaveBeenCalledWith(ROOT, 'src/a.ts', 7)
+    await b.runtime.sessions.setProjection(ROOT, 'workingDirectoryHost', { id: 'build', cwd: '/remote' })
+    await injected.openFile('src/a.ts', { line: 9 })
+    expect(openFile).toHaveBeenCalledOnce()
+    expect(b.sidebarRight.openResource).toHaveBeenCalledWith(
+      'dsh-resource://file/session/root-1//remote/src/a.ts?host=build', { params: { line: 9 } })
+    await b.runtime.dispose()
+  })
+
+  it('takes execution paths only from an open Session binding', async () => {
+    const b = await bench()
+    const path = sessionFilePath(b.runtime.ctx, ROOT)
+    await b.runtime.sessions.setProjection(ROOT, 'workingDirectoryHost', { id: 'build', cwd: '/remote' })
+    expect(sessionExecutionHost(b.runtime.ctx, ROOT)?.id).toBe('build')
+    expect(path('a.ts')).toBe('/remote/a.ts')
+    expect(sessionExecutionHost(b.runtime.ctx, 'closed' as SessionId)).toBeUndefined()
   })
 
   it('resolves relative file paths against the Session\'s current working directory', async () => {

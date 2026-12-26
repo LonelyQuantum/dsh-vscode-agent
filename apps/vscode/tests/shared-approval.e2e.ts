@@ -5,15 +5,15 @@ import { mkdtemp, mkdir, readFile, rm, stat } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { chromium, type Page, type Route } from 'playwright'
-import { expect, it, vi } from 'vitest'
+import { expect, it, vi, type TestContext } from 'vitest'
 import { acquireSharedHost, type SharedHostClient } from '@deepseek-ai/dsh-shared-host/client'
-import { startMockLlmServer } from '@deepseek-ai/dsh-llm-mock-server'
+import { startMockLlmServer, type MockLlmServerOptions } from '@deepseek-ai/dsh-llm-mock-server'
 import { type SessionId, SESSION_FORMAT_VERSION } from '@deepseek-ai/dsh-session'
 import type { ApprovalOutcome } from '@deepseek-ai/dsh-user-approval'
 import { generationLogPath, readSessionLog } from './read-session-log.ts'
 import { sharedBackendApi } from '../../desktop/tests/shared-backend-harness.ts'
 
-it('shares Desktop decisions and commits only the first competing editor answer', async (context) => {
+async function openSharedConversation(context: TestContext, script: MockLlmServerOptions) {
   const root = await mkdtemp(join(tmpdir(), 'dsh-shared-approval-'))
   context.onTestFinished(() => rm(root, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 }))
   const home = join(root, 'home')
@@ -37,12 +37,7 @@ it('shares Desktop decisions and commits only the first competing editor answer'
     launch: { protocol: 1, version, node: process.execPath,
       runtime: process.env.DSH_TEST_SHARED_RUNTIME ?? resolve('apps/vscode') } }))
   expect(new Set(clients.map(client => client.ready.pid)).size).toBe(1)
-  const provider = await startMockLlmServer({
-    sequence: ['success', 'tool_call_success', 'success', 'tool_call_success', 'success', 'tool_call_success', 'success'],
-    toolName: 'write', toolArguments: JSON.stringify({ file_path: 'approval-result.txt', content: 'APPROVED',
-      sandbox_permissions: 'workspace-write', justification: 'Shared approval fixture' }),
-    successText: 'SHARED_APPROVAL_DONE',
-  })
+  const provider = await startMockLlmServer({ ...script, successText: 'SHARED_APPROVAL_DONE' })
   context.onTestFinished(() => provider.close())
   const api = await sharedBackendApi(clients[0]!)
   await api('settings/update', { ns: 'ui-settings-general', patch: { welcomeNoticeVersion: '2026-09-28.1' } })
@@ -80,6 +75,35 @@ it('shares Desktop decisions and commits only the first competing editor answer'
     else await page.getByText('SHARED_APPROVAL_DONE', { exact: true }).waitFor()
     pages.push(page)
   }
+  return { pages, workspace, clients, events, prompt, settled }
+}
+
+it.skipIf(process.platform !== 'win32')('shares the Computer Use notice without granting application access', async (context) => {
+  // A nonexistent selector exercises the real notice without launching or observing a desktop application.
+  const { pages, prompt, settled, events } = await openSharedConversation(context, {
+    sequence: ['success', 'tool_call_success', 'success'],
+    toolName: 'cua_run_code',
+    toolArguments: JSON.stringify({ description: 'Request a missing fixture', code: `await cua.getApp("org.example.missing.${randomUUID()}")` }),
+  })
+  await pages[0]!.setViewportSize({ width: 320, height: 800 })
+  await prompt('Request the missing fixture application.')
+  const notices = pages.map(page => page.locator('[data-cua-first-use]'))
+  await Promise.all(notices.map(notice => notice.waitFor()))
+  const notice = notices[0]!
+  await expect.poll(() => notice.locator('img').evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0)
+  expect(await notice.evaluate(element => element.scrollWidth <= element.clientWidth)).toBe(true)
+  await notice.getByRole('button', { name: /^Got it(?: \(\d+s\))?$/ }).click()
+  await Promise.all(notices.map(card => card.waitFor({ state: 'detached' })))
+  await settled(2)
+  expect((await events()).filter(event => event.type === 'approval/decided')).toHaveLength(0)
+})
+
+it('shares Desktop decisions and commits only the first competing editor answer', async (context) => {
+  const { pages, workspace, clients, events, prompt, settled } = await openSharedConversation(context, {
+    sequence: ['success', 'tool_call_success', 'success', 'tool_call_success', 'success', 'tool_call_success', 'success'],
+    toolName: 'write', toolArguments: JSON.stringify({ file_path: 'approval-result.txt', content: 'APPROVED',
+      sandbox_permissions: 'workspace-write', justification: 'Shared approval fixture' }),
+  })
   await pages[0]!.getByRole('button', { name: /^Access mode/ }).click()
   await pages[0]!.getByRole('menuitem', { name: 'Read Only', exact: true }).click()
   const pending = () => Promise.all(pages.map(page => page.locator('[data-approval-key]').waitFor()))

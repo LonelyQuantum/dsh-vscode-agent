@@ -1,6 +1,6 @@
 {
   "name": "@deepseek-ai/dsh-vscode",
-  "version": "0.3.0-alpha.1",
+  "version": "0.4.0-alpha.2",
   "private": true,
   "description": "VS Code development host for the shared DSH Web application",
   "license": "MIT",

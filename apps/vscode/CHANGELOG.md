@@ -4,6 +4,8 @@ English | [中文](CHANGELOG.zh.md)
 
 ## Unreleased
 
+- Adapt extension `0.0.2-alpha.6` to DSH `0.4.0-alpha.2`. Keep remote files on their execution host. Distinguish session and background work when checking for Desktop updates and block exclusive updates while another client is connected. Exclude runtime logs from Windows packages.
+
 - Adapt the VS Code extension to DSH `0.3.0-alpha.1` with React 19 and the shared Host.
 
 - Adapt to DSH `0.2.3-alpha.2` as extension `0.0.2-alpha.4` with the new Host authentication interface and Node requirement.

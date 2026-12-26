@@ -15,7 +15,7 @@ afterEach(async () => { for (const cleanup of cleanups.splice(0).reverse()) awai
 async function fixture(pauseBoot = false) {
   const home = await mkdtemp(join(tmpdir(), 'dsh-shared-'))
   const shutdown = vi.fn(async () => {})
-  const updates = vi.fn(async () => false)
+  const updates = vi.fn(async (): Promise<'session' | 'background' | null> => null)
   let injections: unknown[] = []
   const clients: SharedHostClient[] = []
   const boot = Promise.withResolvers<undefined>()
@@ -155,14 +155,17 @@ it('refuses updates while another carrier is attached and refuses new leases dur
   const fixtureState = await fixture()
   const desktop = await fixtureState.attach('desktop')
   const editor = await fixtureState.attach('vscode')
+  await expect(desktop.control('inspect-update')).rejects.toThrow('close other clients')
   await expect(desktop.control('lock-update')).rejects.toThrow('close other clients')
   await expect(desktop.close(true)).rejects.toThrow('close other clients')
   await expect(editor.control('inspect-update')).rejects.toThrow()
   expect(fixtureState.updates).not.toHaveBeenCalled()
   await editor.close()
-  expect(await desktop.control('lock-update')).toBe(false)
+  fixtureState.updates.mockResolvedValueOnce('session').mockResolvedValueOnce('background')
+  expect(await desktop.control('inspect-update')).toBe('session')
+  expect(await desktop.control('lock-update')).toBe('background')
   await expect(fixtureState.attach('vscode')).rejects.toThrow('refused')
-  expect(await desktop.control('unlock-update')).toBe(false)
+  expect(await desktop.control('unlock-update')).toBeNull()
   await desktop.close(true)
 })
 

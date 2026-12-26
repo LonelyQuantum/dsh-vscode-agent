@@ -4,8 +4,6 @@ import { Button, IconChevronLeftOutlineRegular, Tooltip } from '@deepseek-ai/dsh
 import type { EditorProps } from './contract.ts'
 import css from './Conversation.module.css'
 
-function NoTranscript() { return null }
-
 /**
  * Render editor navigation and the shared conversation.
  * @param props Framework-owned input.
@@ -63,9 +61,9 @@ export function Conversation(props: Pick<EditorProps, 'sessionId' | 'useSession'
     {boot.state === 'ready' && <div className={css.content} data-list={showList || undefined}>
       {renderFactorySlot('conversation.content', {
         variant: 'embedded', phase: session?.openState === 'loading' ? 'settling' : 'active', hero: false,
-        // The editor selects the Workspace and does not render the Hero picker.
+        // Keep the default views slot. It persists drafts even when a blank Session has no transcript.
         onWorkspaceSelected: async () => {},
-      }, showList ? { slots: { views: NoTranscript } } : undefined)}
+      })}
     </div>}
     <footer className={css.toolbar} aria-label={t('actions')}>
       <Button size="sm" disabled={captureDisabled} onClick={attachSelection}>{t('selection')}</Button>

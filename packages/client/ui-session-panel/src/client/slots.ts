@@ -4,11 +4,14 @@ import type {
   InjectFace, PropsLocale, PropsRenderFactories, PropsRenderSlots, PropsRuntime,
 } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { RemoteHostFacts } from '@deepseek-ai/dsh-api-remotes/client'
+import type { EnvironmentResource, EnvironmentView, WorkspaceId } from '@deepseek-ai/dsh-api-workspace-controller/client'
 import type { SessionId } from '@deepseek-ai/dsh-session/types'
 import type { StateDotState } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type {} from '@deepseek-ai/dsh-client-ui-conversation/client'
 import type {} from '@deepseek-ai/dsh-client-ui-chat/client'
 import type {} from '@deepseek-ai/dsh-client-ui-context-menu/client'
+// Type-only: pulls the `useRemoteAccess` standard-hook merge.
+import type {} from '@deepseek-ai/dsh-api-remote-access/client'
 import type {} from '@deepseek-ai/dsh-client-ui-session/client'
 import type { SessionPanelActivityItem, SessionPanelActivityItemStatus } from './activities.ts'
 import type { NS } from './locales.ts'
@@ -51,6 +54,21 @@ declare module '@deepseek-ai/dsh-client-ui-slots/client' {
       kind: 'keyed'
       scope: 'session'
       owner: SessionPanelActivityItemContentOwnerProps
+    }
+    /**
+     * Optional controls at the end of one activity's item rows, keyed by the
+     * activity's `id`, for operations besides the row's own `action`, such as
+     * opening the item in another place. While the key is occupied, the entry
+     * renders in that column of every row of the activity instead of the
+     * `goto` arrow, since pressing the row already navigates; an `expand`
+     * chevron stays after it. An entry that renders nothing for an item
+     * leaves that row's column empty.
+     */
+    'conversation.session.panel.activity.item.actions': {
+      kind: 'keyed'
+      scope: 'session'
+      inline: true
+      owner: SessionPanelActivityItemActionsOwnerProps
     }
     /**
      * Custom sections of the Session panel for static environment or workspace
@@ -111,6 +129,16 @@ export interface SessionPanelActivityItemDetailsOwnerProps {
 export interface SessionPanelActivityItemContentOwnerProps {
   /** Activity item id within its activity. */
   readonly itemId: string
+}
+
+/** Owner props passed to `conversation.session.panel.activity.item.actions` entries. */
+export interface SessionPanelActivityItemActionsOwnerProps {
+  /** Activity item id within its activity. */
+  readonly itemId: string
+  /** Current lifecycle status of the activity item. */
+  readonly status: SessionPanelActivityItemStatus
+  /** Close the overlay, for example after a control opened another surface; no effect while docked. */
+  readonly dismissOverlay: () => void
 }
 
 /** Current reported activity items indexed by Session, then by activity id. */
@@ -307,8 +335,32 @@ export interface SessionPanelInjected {
 
 /** Business face of the project row. */
 export interface ProjectRowInjected {
-  /** Host facts from the connection's ready frame; the renderer binds them as `useHost`. */
-  readonly hooks: { readonly host: ObservableSnapshot<RemoteHostFacts> }
+  readonly hooks: {
+    /** Host facts from the connection's ready frame; the renderer binds them as `useHost`. */
+    readonly host: ObservableSnapshot<RemoteHostFacts>
+    /**
+     * Saved environments the Host delivered, bound as `useEnvironments`; empty while the composition has no
+     * Workspace Controller client. A Workspace's folders are the resources of the one its `defaultEnvironmentId` names.
+     */
+    readonly environments: ObservableSnapshot<readonly EnvironmentView[]>
+    /**
+     * Paths of the folders the Host last reported unavailable, bound as `useUnavailableDirectories`; empty
+     * while the composition has no Workspace Controller client.
+     */
+    readonly unavailableDirectories: ObservableSnapshot<ReadonlySet<string>>
+  }
+  /**
+   * Ask the Host which of the given folders are unavailable now. The answer arrives through the
+   * `unavailableDirectories` hook; without a Workspace Controller client, or when the Host does not answer,
+   * nothing changes.
+   */
+  readonly checkFolders: (resources: readonly EnvironmentResource[]) => void
+}
+
+/** Business face of the environment row. */
+export interface ProjectEnvironmentRowInjected {
+  /** Open the Edit workspace dialog of one Workspace. */
+  readonly editProject: (workspaceId: WorkspaceId) => void
 }
 
 /** Full props of the header toggle. */
@@ -327,6 +379,7 @@ export type SessionPanelProps =
     | 'conversation.session.panel.activity.item.status'
     | 'conversation.session.panel.activity.item.details'
     | 'conversation.session.panel.activity.item.content'
+    | 'conversation.session.panel.activity.item.actions'
   >
   & InjectFace<SessionPanelInjected>
   & PropsLocale<typeof NS>
@@ -335,6 +388,12 @@ export type SessionPanelProps =
 export type EnvironmentSectionProps =
   PropsRuntime<'conversation.session.panel.section'>
   & PropsRenderSlots<'conversation.session.panel.environment.row'>
+
+/** Full props of the environment row. */
+export type ProjectEnvironmentRowProps =
+  PropsRuntime<'conversation.session.panel.environment.row'>
+  & InjectFace<ProjectEnvironmentRowInjected>
+  & PropsLocale<typeof NS>
 
 /** Full props of the project row. */
 export type ProjectRowProps =

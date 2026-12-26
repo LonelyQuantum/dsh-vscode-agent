@@ -31,15 +31,20 @@ export async function runPackageTransportCheck({ evaluate, extensionPath }) {
     return await pending
   `)
   assert.equal(cancelled, 'AbortError')
-  const owner = '@deepseek-ai/dsh-client-ui-settings-account'
-  const file = (await readdir(join(extensionPath, 'runtime/node_modules', owner, 'lib/assets'))).find(file => file.endsWith('.svg'))
-  assert.ok(file, 'The installed package must contain its public artwork')
-  const publicImage = await run(`
-    const url = doc.defaultView.__DSH_TRANSPORT__.resolveAsset(${JSON.stringify(`plugins/${owner}/assets/${file}`)})
-    const image = new doc.defaultView.Image()
-    return await new Promise(resolve => { image.onload = () => resolve(image.naturalWidth > 0); image.onerror = () => resolve(false); image.src = url })
-  `)
-  assert.equal(publicImage, true, 'An exported image must load under the installed CSP')
+  for (const [owner, prefix] of [
+    ['@deepseek-ai/dsh-client-ui-settings-account', ''],
+    ['@deepseek-ai/dsh-cua', 'icon-'],
+    ['@deepseek-ai/dsh-cua-animations', 'pointer-'],
+  ]) {
+    const file = (await readdir(join(extensionPath, 'runtime/node_modules', owner, 'lib/assets'))).find(file => file.startsWith(prefix) && file.endsWith('.svg'))
+    assert.ok(file, owner + ' is missing its public artwork')
+    const publicImage = await run(`
+      const url = doc.defaultView.__DSH_TRANSPORT__.resolveAsset(${JSON.stringify(`plugins/${owner}/assets/${file}`)})
+      const image = new doc.defaultView.Image()
+      return await new Promise(resolve => { image.onload = () => resolve(image.naturalWidth > 0); image.onerror = () => resolve(false); image.src = url })
+    `)
+    assert.equal(publicImage, true, owner + ' artwork failed to load under the installed CSP')
+  }
   const image = await evaluate(`
     const url = doc.defaultView.__DSH_TRANSPORT__.resolveAsset('plugins/@deepseek-ai/dsh-client-ui-theme/assets/not-exported.svg')
     return url

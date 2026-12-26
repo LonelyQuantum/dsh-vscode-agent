@@ -26,19 +26,19 @@ export async function verifySharedRuntimeOwnership(extensionPath: string, api: {
     launch: () => resolveSharedLaunch('node', installation.sharedRuntime, installation.version) })
   try {
     assert.equal(peer.ready.pid, pid)
-    assert.equal(await peer.control('inspect-update'), true)
+    await assert.rejects(peer.control('inspect-update'), /close other clients/)
     await assert.rejects(peer.control('lock-update'))
     await assert.rejects(acquireSharedHost({ home, version: 'incompatible-fixture', role: 'vscode' }))
     process.kill(pid, 0)
     await vscode.commands.executeCommand('dsh.stop')
     process.kill(pid, 0)
-    assert.equal(await peer.control('inspect-update'), false)
+    assert.equal(await peer.control('inspect-update'), null)
     await vscode.commands.executeCommand('dsh.open')
     const deadline = Date.now() + 60_000
     while (!api.diagnostics().boot && Date.now() < deadline) await new Promise(resolve => setTimeout(resolve, 50))
     assert.equal(api.diagnostics().pid, pid)
     assert.equal(api.diagnostics().boot, true)
-    assert.equal(await peer.control('inspect-update'), true)
+    await assert.rejects(peer.control('inspect-update'), /close other clients/)
     console.log('VSCODE_SHARED_LEASE_OWNERSHIP_OK')
   } finally { await peer.close() }
 }

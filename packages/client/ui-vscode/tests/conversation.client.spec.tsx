@@ -4,7 +4,7 @@ import { cleanup, fireEvent, render, screen, within } from '@testing-library/rea
 import type { ComponentProps } from 'react'
 import { afterEach, expect, it, vi } from 'vitest'
 import type { SessionId } from '@deepseek-ai/dsh-session/types'
-import type { WorkspaceId } from '@deepseek-ai/dsh-workspace/types'
+import type { EnvironmentId, WorkspaceId } from '@deepseek-ai/dsh-workspace/types'
 import { Conversation } from '../src/client/Conversation.tsx'
 import { en } from '../src/client/locales.ts'
 
@@ -28,7 +28,7 @@ function fixture(state: 'ready' | 'loading' | 'error' = 'ready', blank = false) 
         [archived]: { id: archived, displayTitle: 'Archived task', running: false, retainedBy: {}, blank: false, updatedAt: 1 },
       },
     }),
-    useWorkspaces: selector => selector({ items: [{ workspaceId, path: '/workspace', title: 'Workspace', sessionIds: [sessionId, archived], createdAt: '0', updatedAt: '0' }], archivedSessionIds: [archived], pinnedSessionIds: [], state: 'idle', phase: 'ready', error: null }),
+    useWorkspaces: selector => selector({ items: [{ workspaceId, defaultEnvironmentId: 'env-workspace' as EnvironmentId, path: '/workspace', title: 'Workspace', sessionIds: [sessionId, archived], createdAt: '0', updatedAt: '0' }], archivedSessionIds: [archived], pinnedSessionIds: [], state: 'idle', phase: 'ready', error: null }),
     useWorkspaceBoot: selector => selector({ state, workspaceId }),
     t: key => dictionary[key] ?? key, renderFactorySlot: factory,
     selected: vi.fn(), ready: vi.fn(), showConversations: vi.fn(), openSession: vi.fn(), configure: vi.fn(), retry: vi.fn(),
@@ -46,7 +46,7 @@ it('renders shared conversation content and persists the selected session', () =
   expect(screen.getByText('Shared conversation')).toBeTruthy()
   expect(factory).toHaveBeenCalledWith('conversation.content', {
     variant: 'embedded', phase: 'active', hero: false, onWorkspaceSelected: expect.any(Function),
-  }, undefined)
+  })
   expect(props.selected).toHaveBeenCalledWith(sessionId)
   expect(props.ready).toHaveBeenCalledOnce()
   fireEvent.click(screen.getByRole('button', { name: en.backToList }))
@@ -121,7 +121,8 @@ it('shows the empty all-conversations list above the new-message composer withou
   const call = factory.mock.calls.at(-1)!
   expect(call[0]).toBe('conversation.content')
   expect(call[1]).toHaveProperty('hero', false)
-  expect(call[2]).toHaveProperty('slots.views', expect.any(Function))
+  // Replacing the views slot also removes the shared draft persistence effect.
+  expect(call[2]).toBeUndefined()
 })
 
 it('aborts pending capture when returning to the list begins', () => {

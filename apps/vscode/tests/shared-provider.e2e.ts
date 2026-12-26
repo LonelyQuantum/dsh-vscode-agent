@@ -129,7 +129,7 @@ it('configures a fresh editor home, attaches Desktop, cancels unchanged and rota
     await vi.waitFor(async () => {
       const projection = await api('session/projections', { request: { sessionId: session.sessionId } }) as SessionProjectionsValue
       if (projection?.kind !== 'sequenced') throw new Error('Live Session has no sequenced projection')
-      const page = await api('session/page', { request: { address: { kind: 'session', sessionId: session.sessionId }, throughSeq: projection.asOfSeq, maxMessages: 20 } })
+      const page = await api('session/events', { request: { address: { kind: 'session', sessionId: session.sessionId }, throughSeq: projection.asOfSeq, maxMessages: 20 } })
       expect(JSON.stringify(page)).toContain('NATIVE_PROVIDER_DONE')
     }, { timeout: 30_000 })
   }
