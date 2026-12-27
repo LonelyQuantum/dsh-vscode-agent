@@ -4,6 +4,7 @@ English | [中文](CHANGELOG.zh.md)
 
 ## Unreleased
 
+- Adapt extension `0.0.2-alpha.7` to DSH `0.4.0-alpha.3`. Preserve the available width for user messages in the sidebar while adopting upstream scrolling and resize improvements for long conversations.
 - Adapt extension `0.0.2-alpha.6` to DSH `0.4.0-alpha.2`. Keep remote files on their execution host. Distinguish session and background work when checking for Desktop updates and block exclusive updates while another client is connected. Exclude runtime logs from Windows packages.
 
 - Adapt the VS Code extension to DSH `0.3.0-alpha.1` with React 19 and the shared Host.

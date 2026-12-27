@@ -48,8 +48,9 @@ function buildWindows() {
   const inputs = compileSdk ? sdk.sources.map(source => resolve(sdkRoot, source)) : [library]
   const scratch = mkdtempSync(resolve(tmpdir(), 'dsh-app-cast-'))
   const output = resolve(bin, 'dsh-app-cast-helper.exe')
+  // Use standard coroutines and keep WinRT error locations free of build-machine paths.
   run('cl', [
-    '/nologo', '/std:c++17', '/EHsc', '/MD', '/O2', '/utf-8', '/D_WIN32_WINNT=0x0A00',
+    '/nologo', '/std:c++20', '/DWINRT_NO_SOURCE_LOCATION', '/EHsc', '/MD', '/O2', '/utf-8', '/D_WIN32_WINNT=0x0A00',
     '/I' + dirname(resolve(sdkRoot, sdk.header)), resolve(root, 'windows/Main.cpp'),
     '/Fe' + output, ...inputs,
     '/link', 'windowsapp.lib', 'd3d11.lib', 'd3dcompiler.lib', 'dxgi.lib', 'user32.lib', 'advapi32.lib', 'bcrypt.lib',

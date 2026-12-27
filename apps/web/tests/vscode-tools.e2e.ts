@@ -48,6 +48,9 @@ it('keeps grouped tool results accessible at editor sidebar widths', async () =>
         await expandOwningTurnProcess(page, tool)
         expect(await tool.isVisible()).toBe(true)
         expect(await root.locator('[data-chat-call-id] [data-tool]').count()).toBe(50)
+        // The editor's narrow column uses the full available width at either size.
+        const bubble = root.locator('[data-user-message]').first()
+        expect(await bubble.evaluate(element => getComputedStyle(element.parentElement!).maxWidth)).toBe('100%')
         await tool.getByRole('button', { expanded: false }).first().click()
         expect(await tool.getByRole('button', { name: 'Inspect', exact: true }).isVisible()).toBe(true)
         expect(await tool.getByRole('listitem').count()).toBeGreaterThan(0)
