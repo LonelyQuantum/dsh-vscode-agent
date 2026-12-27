@@ -1,4 +1,8 @@
-/** Shell composition, default column layout, viewing-state service, and theme presentation. */
+/**
+ * Mounts the application frame and theme presenter. Layout controls panel geometry and the active main
+ * panel. The Session Controller owns Session selection.
+ * @see [Understand the implementation](../../README.md#understand-the-implementation)
+ */
 import type { Context as ClientContext } from '@deepseek-ai/cordis'
 import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
 import type {} from '@deepseek-ai/dsh-client-locale/client'

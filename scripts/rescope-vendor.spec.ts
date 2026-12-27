@@ -91,6 +91,7 @@ describe('product identifiers', () => {
     'docs/upgrade-guide/v0.2.2-alpha.2/fs-observation-policy-default-off/guide.zh.md',
     'apps/cli/tests/optional-bundle-transitions.e2e.ts',
     'apps/web/tests/agent-preset-selection.e2e.ts',
+    'apps/web/tests/creation-recommendations.snapshot.ts',
     'apps/web/tests/creator-persona.e2e.ts',
     'apps/web/tests/developer-tools-settings.e2e.ts',
     'docs/subsystems/extensions.md',
@@ -142,6 +143,7 @@ describe('product identifiers', () => {
   })
 
   it.each([
+    'apps/web/tests/creation-recommendations.snapshot.ts',
     'apps/web/tests/creator-persona.e2e.ts',
     'docs/upgrade-guide/v0.2.2-rc.1/subagent-interrupt-default/guide.md',
     'docs/upgrade-guide/v0.2.2-rc.1/subagent-interrupt-default/guide.zh.md',

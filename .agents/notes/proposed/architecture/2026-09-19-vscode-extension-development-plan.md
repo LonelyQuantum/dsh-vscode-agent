@@ -14,6 +14,10 @@ Maintain separate alpha and RC development lines, initially targeting official `
 
 Keep a thin VS Code Extension Host and an embedded DSH Client with an editor-specific layout. Default to one shared Desktop-profile backend per canonical Harness home, started by either native client through the shared profile runner; retain isolated mode only as an explicit choice. DSH owns provider configuration, credentials, conversations, permissions, and execution. Qualify Windows local-workspace distribution first; additional operating systems and remote workspaces require separate milestones.
 
+### DSH 0.4.0 RC1 adaptation — 2026-12-27
+
+Extension `0.0.2-rc.13` uses DSH `0.4.0-rc.1`. Check user message width, grouped tools and the composer at sidebar widths of 320 and 420 pixels. Verify session history, provider settings and cross-client approval on the shared backend.
+
 ### DSH 0.3.0 RC5 adaptation — 2026-12-26
 
 Extension `0.0.2-rc.12` uses DSH `0.3.0-rc.5`. Keep the shared terminal card for one-shot PowerShell calls with a recorded working directory. Verify that a command moved to the background does not show a final exit status.

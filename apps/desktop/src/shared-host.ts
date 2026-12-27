@@ -67,11 +67,11 @@ export class SharedDesktopHost {
     }
   }
 
-  /** Inspect or reserve exclusive update access. @param action Update operation. @returns Whether work is active. */
-  async updateTasks(action: 'inspect' | 'lock' | 'unlock'): Promise<boolean> {
+  /** Inspect or reserve exclusive update access. @param action Update operation. @returns The active task kind, or null when idle. */
+  async updateTasks(action: 'inspect' | 'lock' | 'unlock'): Promise<'session' | 'background' | null> {
     if (!this.client) throw new Error('Shared backend is unavailable')
     const result = await this.client.control(action === 'inspect' ? 'inspect-update' : action === 'lock' ? 'lock-update' : 'unlock-update')
-    if (typeof result !== 'boolean') throw new Error('Invalid shared backend update response')
+    if (result !== 'session' && result !== 'background' && result !== null) throw new Error('Invalid shared backend update response')
     return result
   }
 

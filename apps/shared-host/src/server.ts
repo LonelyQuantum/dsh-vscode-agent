@@ -15,7 +15,7 @@ export interface SharedApplication {
   readonly ready: SharedReady
   shutdown(): Promise<void>
   inspectQuit(): Promise<{ activeTasks: boolean; scheduledTasks: boolean }>
-  updateTasks(action: 'inspect' | 'lock' | 'unlock'): Promise<boolean>
+  updateTasks(action: 'inspect' | 'lock' | 'unlock'): Promise<'session' | 'background' | null>
   /** Optional native Desktop file authorization; reads have a product-owned deadline. */
   resolveDragResource?(address: string): Promise<unknown>
 }
@@ -157,7 +157,8 @@ export async function serveSharedHost(options: ServeSharedHost): Promise<void> {
               result = clients.size > 1 ? { activeTasks: false, scheduledTasks: false } : await running.inspectQuit()
               break
             case 'inspect-update':
-              result = clients.size > 1 || await running.updateTasks('inspect')
+              if (clients.size > 1) throw new Error('Close the other DSH clients before updating Desktop')
+              result = await running.updateTasks('inspect')
               break
             case 'lock-update':
               if (clients.size > 1) throw new Error('Close the other DSH clients before updating Desktop')

@@ -4,7 +4,7 @@ import { cleanup, fireEvent, render, screen, within } from '@testing-library/rea
 import type { ComponentProps } from 'react'
 import { afterEach, expect, it, vi } from 'vitest'
 import type { SessionId } from '@deepseek-ai/dsh-session/types'
-import type { WorkspaceId } from '@deepseek-ai/dsh-workspace/types'
+import type { EnvironmentId, WorkspaceId } from '@deepseek-ai/dsh-workspace/types'
 import { Conversation } from '../src/client/Conversation.tsx'
 import { en } from '../src/client/locales.ts'
 
@@ -28,7 +28,7 @@ function fixture(state: 'ready' | 'loading' | 'error' = 'ready', blank = false) 
         [archived]: { id: archived, displayTitle: 'Archived task', running: false, retainedBy: {}, blank: false, updatedAt: 1 },
       },
     }),
-    useWorkspaces: selector => selector({ items: [{ workspaceId, path: '/workspace', title: 'Workspace', sessionIds: [sessionId, archived], createdAt: '0', updatedAt: '0' }], archivedSessionIds: [archived], pinnedSessionIds: [], state: 'idle', phase: 'ready', error: null }),
+    useWorkspaces: selector => selector({ items: [{ workspaceId, defaultEnvironmentId: 'env-workspace' as EnvironmentId, path: '/workspace', title: 'Workspace', sessionIds: [sessionId, archived], createdAt: '0', updatedAt: '0' }], archivedSessionIds: [archived], pinnedSessionIds: [], state: 'idle', phase: 'ready', error: null }),
     useWorkspaceBoot: selector => selector({ state, workspaceId }),
     t: key => dictionary[key] ?? key, renderFactorySlot: factory,
     selected: vi.fn(), ready: vi.fn(), showConversations: vi.fn(), openSession: vi.fn(), configure: vi.fn(), retry: vi.fn(),
