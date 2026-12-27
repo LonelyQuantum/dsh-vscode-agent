@@ -31,6 +31,17 @@ it('keeps native API setup on the Agent view title key action', () => {
     .toEqual([{ command: 'dsh.configure', when: 'view == dsh.agent', group: 'navigation@3' }])
 })
 
+it('requires the capture companion in the Windows provider, including its build record and license', () => {
+  const helper = 'runtime/node_modules/@deepseek-ai/dsh-cua-windows/native/bin/win-x64/dsh-app-cast-helper'
+  for (const suffix of ['exe', 'json', 'LICENSE']) {
+    const path = `${helper}.${suffix}`
+    expect(RELEASE_FILES).toContain(path)
+    const moved = RELEASE_FILES.map(file => file === path
+      ? file.replace('dsh-cua-windows/native/bin/win-x64', 'dsh-app-cast/native/bin/win32-x64') : file)
+    expect(artifactProblems(moved)).toContain(`Missing release file: ${path}`)
+  }
+})
+
 it('requires disclosure files and rejects environment files, discovery records and source maps', () => {
   expect(artifactProblems(RELEASE_FILES)).toEqual([])
   for (const required of RELEASE_FILES) expect(artifactProblems(RELEASE_FILES.filter(file => file !== required))).toEqual([`Missing release file: ${required}`])
