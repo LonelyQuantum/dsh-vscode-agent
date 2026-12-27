@@ -6,7 +6,9 @@ export const RELEASE_FILES = ['package.json', 'README.md', 'README.zh.md', 'CHAN
   'LICENSE', 'THIRD_PARTY_NOTICES.md', 'resources/marketplace.png', 'extension.cjs', 'host.mjs', 'runtime.json',
   'runtime/pnpm-lock.yaml', 'runtime/node_modules/@deepseek-ai/dsh/lib/profile-boot.js',
   'runtime/node_modules/@deepseek-ai/dsh-desktop-host/lib/index.js',
-  'runtime/node_modules/@deepseek-ai/dsh-app-cast/native/bin/win32-x64/dsh-app-cast-helper.exe',
+  'runtime/node_modules/@deepseek-ai/dsh-cua-windows/native/bin/win-x64/dsh-app-cast-helper.exe',
+  'runtime/node_modules/@deepseek-ai/dsh-cua-windows/native/bin/win-x64/dsh-app-cast-helper.json',
+  'runtime/node_modules/@deepseek-ai/dsh-cua-windows/native/bin/win-x64/dsh-app-cast-helper.LICENSE',
   'runtime/node_modules/@deepseek-ai/dsh-cua-windows/native/bin/win-x64/dsh-cua-windows.exe',
   'runtime/node_modules/@deepseek-ai/dsh-cua-windows/native/bin/win-x64/CuaProtocol.dll',
   'runtime/node_modules/@deepseek-ai/dsh-cua-animations/native/bin/win32-x64/dsh-cua-animator.exe'] as const

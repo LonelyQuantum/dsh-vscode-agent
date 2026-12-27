@@ -10,6 +10,7 @@ import { createVSIX, listFiles, PackageManager } from '@vscode/vsce'
 import { pnpmInvocation } from '../../../scripts/pnpm-invocation.ts'
 import { nativeBuildEnvironment } from '../../desktop/scripts/native-package-builds.mjs'
 import { buildCuaAnimator } from '../../desktop/scripts/build-cua-animator.ts'
+import { verifyAppCastHelper } from '../../desktop/scripts/verify-app-cast-helper.ts'
 import { runtimeClosure, type RuntimePackage } from './package-closure.ts'
 import { windowsArtifactIgnores } from './package-files.ts'
 import { artifactProblems, manifestProblems } from './release-policy.ts'
@@ -54,7 +55,10 @@ try {
   // Installed Windows sessions resolve only the published helper. Build it before pnpm selects native/bin.
   await pnpm(['run', 'build:native:x64'], available.get('@deepseek-ai/dsh-cua-windows')!.directory)
   const capture = available.get('@deepseek-ai/dsh-app-cast')!.directory
-  execFileSync(process.execPath, [join(capture, 'native/build.mjs')], { cwd: capture, env: nativeBuildEnvironment(process.arch), stdio: 'inherit' })
+  // The Windows provider owns the installed companion alongside its main executable.
+  const companions = join(available.get('@deepseek-ai/dsh-cua-windows')!.directory, 'native/bin/win-x64')
+  execFileSync(process.execPath, [join(capture, 'native/build.mjs'), '--arch', process.arch, '--output-directory', companions],
+    { cwd: capture, env: nativeBuildEnvironment(process.arch), stdio: 'inherit' })
   const tarballs = join(temporary, 'packages')
   await mkdir(tarballs)
   let cursor = 0
@@ -89,8 +93,11 @@ try {
   await cp(join(app, 'lib/extension'), output, { recursive: true, filter: path => !path.endsWith('development.json') })
   await mkdir(join(output, 'runtime'))
   await cp(join(temporary, 'node_modules'), join(output, 'runtime/node_modules'), { recursive: true, dereference: true })
+  const runtime = join(output, 'runtime')
+  const kit = JSON.parse(await readFile(join(runtime, 'node_modules/@deepseek-ai/libreoffice-kit/package.json'), 'utf8')) as { version: string }
+  verifyAppCastHelper(runtime, process.arch, kit.version)
   // The animator publishes sources, so build its executable and DLLs in this clean installation.
-  buildCuaAnimator(join(output, 'runtime'), { platform: process.platform, arch: process.arch })
+  buildCuaAnimator(runtime, { platform: process.platform, arch: process.arch })
   const lock = await readFile(join(temporary, 'pnpm-lock.yaml'))
   await writeFile(join(output, 'runtime/pnpm-lock.yaml'), lock)
   const manifest = JSON.parse(await readFile(join(output, 'package.json'), 'utf8')) as { version: string }
